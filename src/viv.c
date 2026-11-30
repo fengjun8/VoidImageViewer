@@ -280,6 +280,8 @@
 #define _VIV_STRETCH_BLT_STITCH_SIZE		512
 
 #include "viv.h"
+#include "rawdec.h"
+#include "raw_win32.h"
 
 enum
 {
@@ -1168,6 +1170,40 @@ const WORD _viv_association_dlg_item_id[] =
 };
 
 #define _VIV_ASSOCIATION_COUNT	(sizeof(_viv_association_extensions) / sizeof(const wchar_t *))
+
+// Camera RAW formats decoded by LibRaw (see rawdec.cpp).  This list is kept
+// separate from the shell associations above so the options page and the
+// registry code stay untouched.
+const char *_viv_raw_extensions[] = 
+{
+	"3fr",
+	"arw",
+	"cr2",
+	"cr3",
+	"crw",
+	"dcr",
+	"dng",
+	"erf",
+	"fff",
+	"gpr",
+	"iiq",
+	"kdc",
+	"mef",
+	"mos",
+	"mrw",
+	"nef",
+	"nrw",
+	"orf",
+	"pef",
+	"raf",
+	"raw",
+	"rw2",
+	"rwl",
+	"srw",
+	"x3f",
+};
+
+#define _VIV_RAW_EXTENSION_COUNT	(sizeof(_viv_raw_extensions) / sizeof(const char *))
 
 #ifdef VERSION_X86
 
@@ -2345,7 +2381,7 @@ debug_printf("SWP %d %d %d %d\n",rect.left,rect.top,rect.right - rect.left,rect.
 
 				string_copy(tobuf,_viv_last_open_file ? _viv_last_open_file : L"");
 				
-				string_printf(filter_wbuf,"%s (*.bmp;*.gif;*.ico;*.jpeg;*.jpg;*.png;*.tif;*.tiff;*.webp)%c*.bmp;*.gif;*.ico;*.jpeg;*.jpg;*.png;*.tif;*.tiff;*.webp%c%s (*.*)%c*.*%c",localization_get_string(LOCALIZATION_ID_OPEN_ALL_IMAGE_FILES),0,0,localization_get_string(LOCALIZATION_ID_OPEN_ALL_FILES),0,0);
+				string_printf(filter_wbuf,"%s (*.bmp;*.gif;*.ico;*.jpeg;*.jpg;*.png;*.tif;*.tiff;*.webp;*.cr2;*.cr3;*.nef;*.arw;*.raf;*.orf;*.dng;*.rw2;*.pef;*.srw;*.nrw;*.crw;*.3fr;*.iiq;*.x3f;*.raw)%c*.bmp;*.gif;*.ico;*.jpeg;*.jpg;*.png;*.tif;*.tiff;*.webp;*.cr2;*.cr3;*.nef;*.arw;*.raf;*.orf;*.dng;*.rw2;*.pef;*.srw;*.nrw;*.crw;*.3fr;*.iiq;*.x3f;*.raw%c%s (*.*)%c*.*%c",localization_get_string(LOCALIZATION_ID_OPEN_ALL_IMAGE_FILES),0,0,localization_get_string(LOCALIZATION_ID_OPEN_ALL_FILES),0,0);
 
 				string_copy_utf8_string(title_wbuf,localization_get_string(LOCALIZATION_ID_OPEN_IMAGE_CAPTION));
 				
@@ -6243,6 +6279,42 @@ static void _viv_home(int end,int is_preload)
 	}
 }
 
+static int _viv_is_raw_extension(const wchar_t *extension)
+{
+	int exti;
+	
+	for(exti=0;exti<_VIV_RAW_EXTENSION_COUNT;exti++)
+	{
+		if (string_icompare_lowercase_ascii(extension,_viv_raw_extensions[exti]) == 0)
+		{
+			return 1;
+		}
+	}
+	
+	return 0;
+}
+
+static int _viv_is_raw_filename(const wchar_t *filename)
+{
+	const wchar_t *s;
+	const wchar_t *e;
+	
+	e = 0;
+	s = filename;
+	
+	while(*s)
+	{
+		if (*s == '.')
+		{
+			e = s + 1;
+		}
+		
+		s++;
+	}
+	
+	return (e && _viv_is_raw_extension(e));
+}
+
 static int _viv_is_valid_filename(WIN32_FIND_DATA *fd)
 {
 	if (!(fd->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
@@ -6266,6 +6338,12 @@ static int _viv_is_valid_filename(WIN32_FIND_DATA *fd)
 		if (e)
 		{
 			int exti;
+			
+			// camera RAW files are decoded by LibRaw.
+			if (_viv_is_raw_extension(e))
+			{
+				return 1;
+			}
 			
 			for(exti=0;exti<_VIV_ASSOCIATION_COUNT;exti++)
 			{
@@ -10301,24 +10379,69 @@ static DWORD WINAPI _viv_load_image_thread_proc(void *param)
 					
 					if (totreadsize == 0)
 					{
-						HRESULT hresult;
-						
-						hresult = CreateStreamOnHGlobal(global_handle,TRUE,&stream);
-						
-						if (SUCCEEDED(hresult))
+						// GDI+ cannot decode camera RAW, hand the file to LibRaw.
+						if (_viv_is_raw_filename(_viv_load_image_filename))
 						{
-							debug_printf("got stream in %f seconds\n",(double)(GetTickCount()-tickstart) * 0.001);
+							rawdec_options_t raw_options;
+							HBITMAP raw_hbitmap;
+							int raw_wide;
+							int raw_high;
 							
-							// the stream owns this handle now.
-							global_handle = 0;
+							rawdec_options_default(&raw_options);
+							
+							raw_options.quality = config_raw_quality;
+							raw_options.half_size = config_raw_fast ? 1 : 0;
+							raw_options.auto_bright = config_raw_auto_bright ? 1 : 0;
+							raw_options.max_pixels = rawwin_default_max_pixels();
+							
+							raw_hbitmap = NULL;
+							raw_wide = 0;
+							raw_high = 0;
+							
+							if (rawwin_load_from_memory(buf,size,&raw_options,&raw_hbitmap,&raw_wide,&raw_high) == RAWDEC_OK)
+							{
+								int mip_wide;
+								int mip_high;
+								
+								first_frame.wide = raw_wide;
+								first_frame.high = raw_high;
+								first_frame.frame_count = 1;
+								first_frame.frame.hbitmap = raw_hbitmap;
+								first_frame.frame.mipmap = NULL;
+								first_frame.frame.delay = 0;
+								
+								_viv_get_mipmap(raw_hbitmap,raw_wide,raw_high,_viv_load_render_wide/2,_viv_load_render_high/2,&mip_wide,&mip_high,&first_frame.frame.mipmap);
+								
+								_viv_reply_add(_VIV_REPLY_LOAD_IMAGE_FIRST_FRAME,sizeof(_viv_reply_load_image_first_frame_t),&first_frame);
+								
+								ret = 1;
+							}
+							else
+							{
+								debug_printf("RAW decode failed %S\n",_viv_load_image_filename);
+							}
 						}
-						else
+						
+						if (!ret)
 						{
-							debug_printf("CreateStreamOnHGlobal %x\n",hresult);
-							stream = 0;
+							HRESULT hresult;
+							
+							hresult = CreateStreamOnHGlobal(global_handle,TRUE,&stream);
+							
+							if (SUCCEEDED(hresult))
+							{
+								debug_printf("got stream in %f seconds\n",(double)(GetTickCount()-tickstart) * 0.001);
+								
+								// the stream owns this handle now.
+								global_handle = 0;
+							}
+							else
+							{
+								debug_printf("CreateStreamOnHGlobal %x\n",hresult);
+								stream = 0;
+							}
 						}
-					}
-				}
+					}				}
 				
 				if (global_handle)
 				{

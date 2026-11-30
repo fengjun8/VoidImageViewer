@@ -46,7 +46,8 @@ extern "C" {
 #define COBJMACROS // c object interface please
 #define CINTERFACE // c interface only
 
-#define VIV_UINT64_MAX	0xFFFFFFFFFFFFFFFFUI64
+// ULL is understood by MSVC (2013+) and clang/gcc, UI64 is MSVC only.
+#define VIV_UINT64_MAX	0xFFFFFFFFFFFFFFFFULL
 #define VIV_DWORD_MAX	0xffffffff
 
 typedef unsigned char utf8_t;

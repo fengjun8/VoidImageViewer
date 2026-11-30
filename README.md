@@ -2,8 +2,10 @@
 A lightweight image viewer for Windows with animated GIF/WEBP support.  
 Opens and displays BMP, GIF, ICO, PNG, JPG, TIF and WEBP images as fast as possible.  
 Animate GIF/WEBP files as accurately as possible.  
+Opens camera RAW files (CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2 and more) with the bundled LibRaw decoder.  
 
 [Download](#download)<br/>
+[Camera RAW support](docs/RAW_SUPPORT.md)<br/>
 [See also](#See-also)<br/>
 <br/><br/><br/>
 

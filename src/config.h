@@ -120,6 +120,15 @@ extern BYTE config_pixel_info;
 extern BYTE config_orientation;
 extern BYTE config_title_bar_format;
 
+// command line: if another instance passes files within this many ms, add them
+// to the playlist instead of replacing it.  0 disables the feature.
+extern int config_add_command_line_timeout;
+
+// camera RAW (LibRaw) settings
+extern int config_raw_quality; // LibRaw user_qual: 0=linear, 1=VNG, 3=AHD, 11=DHT, 12=AAHD
+extern BYTE config_raw_fast; // 1 = half size decode (faster, lower resolution)
+extern BYTE config_raw_auto_bright; // 1 = auto brightness like a camera JPEG
+
 #ifdef __cplusplus
 }
 #endif
