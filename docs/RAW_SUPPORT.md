@@ -34,8 +34,26 @@ vs2026/raw.props              同上
 1. **解码位置**：`viv.c` 的加载线程本来就会把整个文件读进内存再交给 GDI+。RAW 分支复用这块内存，在 `CreateStreamOnHGlobal` 之前调用 `rawwin_load_from_memory()`，因此没有额外的磁盘读取。
 2. **输出格式**：LibRaw 输出 RGB，转换成 BGRA 的 DIB section。原有的缩放、平移、mipmap、全屏、幻灯片、复制图片等代码完全不用改。
 3. **方向**：LibRaw 的 `dcraw_make_mem_image()` 已经按 EXIF 方向旋转过像素（内部用 `flip_index`），因此上层不能再旋转一次，否则会转两次。`rawdec` 只做 RGB→BGRA 转换。
-4. **格式识别**：`_viv_raw_extensions[]` 与原有 shell 关联表分开维护，`_viv_is_valid_filename()` 里额外判断 RAW 后缀，所以文件夹浏览、拖放、命令行通配符都会包含 RAW。
+4. **格式识别**：8 种常用 RAW 后缀（CR2/CR3/NEF/ARW/RAF/ORF/DNG/RW2）并入 `_viv_association_extensions[]`，因此文件夹浏览、拖放、命令行、文件关联走的是同一张表；`_viv_raw_extensions[]` 保留全部 25 种 LibRaw 可读后缀，用于识别“能打开但未关联”的格式。
 5. **色彩**：默认 `output_color=1`（sRGB）、`use_camera_wb=1`（相机白平衡）、`no_auto_bright=0`（自动亮度），效果接近相机直出 JPEG。
+
+## 文件关联
+
+选项页 `General` 页的 `Associations` 右侧新增了 `Camera RAW` 分组，8 个复选框分别对应 CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2。勾选后点 `OK` 即可把后缀写到：
+
+```
+HKEY_CURRENT_USER\Software\Classes\.cr2          (默认值 = voidImageViewer.cr2，原值备份到 voidImageViewer.Backup)
+HKEY_CURRENT_USER\Software\Classes\voidImageViewer.cr2   (类型描述，例如 "Canon RAW Image (CR2)")
+HKEY_CURRENT_USER\Software\Classes\voidImageViewer.cr2\DefaultIcon
+HKEY_CURRENT_USER\Software\Classes\voidImageViewer.cr2\shell\open\command
+```
+
+要点：
+
+- 全部写在 `HKEY_CURRENT_USER`，**不需要管理员权限**，也不会弹 UAC。
+- 取消勾选时会还原 `voidImageViewer.Backup` 里保存的原默认值并删掉 `voidImageViewer.<后缀>` 键，不会把你原来的关联（例如厂商 RAW 编解码器）永久破坏。
+- `Check All / Check None` 现在同时覆盖 9 种图片格式和 8 种 RAW 格式。
+- 命令行也支持：`voidImageViewer.exe /cr3` 安装 .cr3 关联，`/nocr3` 取消；`/uninstall` 会清掉全部关联。
 
 ## 构建
 
@@ -89,6 +107,5 @@ vs2026/raw.props              同上
 ## 已知限制 / 可继续做的
 
 1. **没有两段式预览**：目前是直接完整解码。如果需要“先显示内嵌 JPEG 缩略图、再替换为完整图像”，`rawdec_get_thumb()` 已经能取出内嵌预览（JPEG / RGB），在加载线程里发两次 `_VIV_REPLY_LOAD_IMAGE_FIRST_FRAME` 即可实现。
-2. **没有 RAW 的文件关联**：选项页的“Associations”仍然只有原来的 9 种格式。若要让资源管理器双击 CR2 也打开本程序，需要在 `res/voidImageViewer.rc` 的 General 页加 8 个复选框并把 RAW 后缀并入 `_viv_association_extensions`（或直接在安装时注册）。
-3. **未启用 OpenMP**：LibRaw 可用 `/openmp` 获得 2~3 倍加速，但会引入 `vcomp140.dll` 依赖，与当前单文件绿色版定位冲突，故默认关闭。
-4. **缩略图/资源管理器预览**：需要单独实现 `IThumbnailProvider`，不在本次范围内。
+2. **未启用 OpenMP**：LibRaw 可用 `/openmp` 获得 2~3 倍加速，但会引入 `vcomp140.dll` 依赖，与当前单文件绿色版定位冲突，故默认关闭。
+3. **缩略图/资源管理器预览**：需要单独实现 `IThumbnailProvider`，不在本次范围内。

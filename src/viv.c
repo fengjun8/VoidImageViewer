@@ -1127,6 +1127,14 @@ const char *_viv_association_extensions[] =
 	"tif",
 	"tiff",
 	"webp",
+	"cr2",
+	"cr3",
+	"nef",
+	"arw",
+	"raf",
+	"orf",
+	"dng",
+	"rw2",
 };
 
 // registry description.
@@ -1141,6 +1149,14 @@ const localization_id_t _viv_association_description_localization_id_array[] =
 	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_TIF,
 	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_TIFF,
 	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_WEBP,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_CR2,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_CR3,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_NEF,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_ARW,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_RAF,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_ORF,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_DNG,
+	LOCALIZATION_ID_ASSOCIATION_DESCRIPTION_RW2,
 };
 
 const char *_viv_association_icon_locations[] = 
@@ -1148,6 +1164,14 @@ const char *_viv_association_icon_locations[] =
 	NULL,
 	NULL,
 	"%1",
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
 	NULL,
 	NULL,
 	NULL,
@@ -1167,13 +1191,22 @@ const WORD _viv_association_dlg_item_id[] =
 	IDC_TIF,
 	IDC_TIFF,
 	IDC_WEBP,
+	IDC_CR2,
+	IDC_CR3,
+	IDC_NEF,
+	IDC_ARW,
+	IDC_RAF,
+	IDC_ORF,
+	IDC_DNG,
+	IDC_RW2,
 };
 
 #define _VIV_ASSOCIATION_COUNT	(sizeof(_viv_association_extensions) / sizeof(const wchar_t *))
 
-// Camera RAW formats decoded by LibRaw (see rawdec.cpp).  This list is kept
-// separate from the shell associations above so the options page and the
-// registry code stay untouched.
+// Camera RAW formats decoded by LibRaw (see rawdec.cpp).
+// The eight formats shown in the options page live in the association table
+// above; this list is only used to recognise RAW files when opening, browsing
+// or dragging and it covers every extension LibRaw can read.
 const char *_viv_raw_extensions[] = 
 {
 	"3fr",
@@ -8010,6 +8043,14 @@ static INT_PTR CALLBACK _viv_options_general_proc(HWND hwnd,UINT msg,WPARAM wPar
 					CheckDlgButton(hwnd,IDC_TIF,check);
 					CheckDlgButton(hwnd,IDC_TIFF,check);
 					CheckDlgButton(hwnd,IDC_WEBP,check);
+					CheckDlgButton(hwnd,IDC_CR2,check);
+					CheckDlgButton(hwnd,IDC_CR3,check);
+					CheckDlgButton(hwnd,IDC_NEF,check);
+					CheckDlgButton(hwnd,IDC_ARW,check);
+					CheckDlgButton(hwnd,IDC_RAF,check);
+					CheckDlgButton(hwnd,IDC_ORF,check);
+					CheckDlgButton(hwnd,IDC_DNG,check);
+					CheckDlgButton(hwnd,IDC_RW2,check);
 					
 					break;
 				}

@@ -91,6 +91,16 @@
 #define IDC_SHRINK_BLIT_MODE_STATIC		1053
 #define IDC_MAGNIFY_BLIT_MODE_STATIC		1054
 
+// Camera RAW association checkboxes (LibRaw decoder)
+#define IDC_CR2                         1055
+#define IDC_CR3                         1056
+#define IDC_NEF                         1057
+#define IDC_ARW                         1058
+#define IDC_RAF                         1059
+#define IDC_ORF                         1060
+#define IDC_DNG                         1061
+#define IDC_RW2                         1062
+
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
@@ -98,7 +108,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        130
 #define _APS_NEXT_COMMAND_VALUE         40048
-#define _APS_NEXT_CONTROL_VALUE         1055
+#define _APS_NEXT_CONTROL_VALUE         1063
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif
