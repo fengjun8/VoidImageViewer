@@ -30,6 +30,11 @@
 
 #include "libraw/libraw.h"
 
+#ifdef _MSC_VER
+// LibRaw uses htonl/ntohl from winsock2.h for byte swapping.
+#pragma comment(lib,"ws2_32.lib")
+#endif
+
 struct rawdec_s
 {
 	libraw_data_t *lr;
