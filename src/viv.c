@@ -10441,7 +10441,8 @@ static DWORD WINAPI _viv_load_image_thread_proc(void *param)
 								stream = 0;
 							}
 						}
-					}				}
+					}
+				}
 				
 				if (global_handle)
 				{

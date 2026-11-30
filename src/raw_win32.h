@@ -40,9 +40,6 @@ typedef struct rawwin_s rawwin_t;
 // decode a RAW file that is already in memory.
 int rawwin_load_from_memory(const void *data,size_t size,const rawdec_options_t *options,HBITMAP *phbitmap,int *pwide,int *phigh);
 
-// fill in camera / orientation information for the status bar.
-int rawwin_get_memory_info(const void *data,size_t size,rawdec_info_t *info);
-
 // recommended pixel limit for the current process (Win32 has a 2GB address space).
 int rawwin_default_max_pixels(void);
 

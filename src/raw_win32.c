@@ -187,29 +187,3 @@ int rawwin_load_from_memory(const void *data,size_t size,const rawdec_options_t 
 
 	return RAWDEC_OK;
 }
-
-int rawwin_get_memory_info(const void *data,size_t size,rawdec_info_t *info)
-{
-	rawdec_t *raw;
-	int err;
-	int ret;
-
-	if ((!data) || (!size) || (!info))
-	{
-		return RAWDEC_ERROR_OPEN;
-	}
-
-	err = RAWDEC_OK;
-	raw = rawdec_open_buffer(data,size,&err);
-
-	if (!raw)
-	{
-		return err ? err : RAWDEC_ERROR_OPEN;
-	}
-
-	ret = rawdec_get_info(raw,info);
-
-	rawdec_close(raw);
-
-	return ret;
-}
