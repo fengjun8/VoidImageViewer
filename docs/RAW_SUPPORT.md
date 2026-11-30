@@ -104,8 +104,33 @@ HKEY_CURRENT_USER\Software\Classes\voidImageViewer.cr2\shell\open\command
 
 内存方面，LibRaw 内部约需 8 字节/像素，加上 4 字节/像素的 BGRA 输出。32 位进程地址空间有限，`rawwin_default_max_pixels()` 对 32 位设 40MP 上限，超过时自动回退到半尺寸解码；64 位上限 250MP。
 
+## 关于多线程（OpenMP）
+
+单线程解码时，`dcraw_process()` 里最重的几步是去马赛克（默认 AHD）和小波降噪，这两步内部是逐行像素循环，天然可以按行切分给多核。LibRaw 源码里已经有 `#pragma omp parallel for`（`src/demosaic/ahd_demosaic.cpp`、`dht_demosaic.cpp`、`xtrans_demosaic.cpp`、`src/postprocessing/postprocessing_aux.cpp`、`src/decoders/crx.cpp` 等），只要打开编译器开关并定义 `LIBRAW_USE_OPENMP` 就会生效。
+
+用 8 个样张实测“AHD vs 双线性”的差值，可以估算可并行部分的占比：
+
+| 文件 | unpack | AHD | 双线性 | 可并行占比 |
+| --- | --- | --- | --- | --- |
+| CR3 EOS M50 C-RAW | 214ms | 768ms | 306ms | 47% |
+| ORF E-1 | 7ms | 156ms | 65ms | 56% |
+| RAF S2Pro | 9ms | 391ms | 177ms | 53% |
+| RW2 LX3 | 53ms | 324ms | 134ms | 50% |
+| ARW A100 | 136ms | 317ms | 127ms | 42% |
+| NEF D70 | 96ms | 191ms | 78ms | 40% |
+| DNG LX1 | 114ms | 254ms | 106ms | 40% |
+| CR2 350D | 120ms | 246ms | 101ms | 39% |
+
+按 Amdahl 定律估算（不含 CR3 解压并行）：
+
+| 核心数 | 2 | 4 | 6 | 8 |
+| --- | --- | --- | --- | --- |
+| 加速比 | 1.28x | 1.51x | 1.61x | 1.66x |
+
+所以“2~3 倍”是 LibRaw 在 4 核以上、配合较重算法（DHT/AAHD）时的乐观说法；对默认 AHD，8 核实际提升在 1.6 倍左右，CR3 因为解压阶段也能并行会更高。开启方式：VS 工程加 `/openmp`，并在 `raw.props` 里加 `LIBRAW_USE_OPENMP` 宏；然后随程序分发 `vcomp140.dll`。
+
 ## 已知限制 / 可继续做的
 
 1. **没有两段式预览**：目前是直接完整解码。如果需要“先显示内嵌 JPEG 缩略图、再替换为完整图像”，`rawdec_get_thumb()` 已经能取出内嵌预览（JPEG / RGB），在加载线程里发两次 `_VIV_REPLY_LOAD_IMAGE_FIRST_FRAME` 即可实现。
-2. **未启用 OpenMP**：LibRaw 可用 `/openmp` 获得 2~3 倍加速，但会引入 `vcomp140.dll` 依赖，与当前单文件绿色版定位冲突，故默认关闭。
+2. **未启用 OpenMP**：LibRaw 可以用 `/openmp`（MSVC）或 `-fopenmp`（clang/gcc）并行去马赛克、小波降噪和 CR3 解压。实测单线程解码里可并行的部分约占 40%~56%（见上一节表格），8 核下理论加速约 1.6~1.7 倍，CR3 因为解压也能并行可到 2 倍以上。代价是 MSVC 需要随程序带 `vcomp140.dll`（约 200KB），与单文件绿色版定位冲突，故默认关闭。
 3. **缩略图/资源管理器预览**：需要单独实现 `IThumbnailProvider`，不在本次范围内。
