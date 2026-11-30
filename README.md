@@ -7,10 +7,11 @@
 A lightweight image viewer for Windows with animated GIF / WEBP support.
 Opens and displays **BMP, GIF, ICO, PNG, JPG, TIF and WEBP** images as fast as possible,
 and animates GIF / WEBP files as accurately as possible.
+Camera RAW files (**CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2** and more) open too, decoded by a bundled LibRaw build.
 
 <p align="center">
-  <a href="https://github.com/fengjun8/voidImageViewer/blob/master/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-  <a href="https://github.com/fengjun8/voidImageViewer/releases"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0.15-blue"></a>
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+  <a href="#download"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0.15-blue"></a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows_10%20%7C%2011-lightgrey">
   <img alt="Size" src="https://img.shields.io/badge/size-~1.1%20MB-green">
   <a href="https://voidimageviewer.com"><img alt="Website" src="https://img.shields.io/badge/website-voidimageviewer.com-14b8a6"></a>
@@ -57,6 +58,7 @@ no sign‑up — just your pictures, rendered fast.
 - **Portable or installed** — run it from a folder or a USB drive, or install with file associations.
 - **Copy image / copy filename**, print, set as desktop background, and a detailed properties view.
 - **Everything search integration** (optional) for locating and randomizing images across your drives.
+- **Camera RAW support** for CR2, CR3, NEF, ARW, RAF, ORF, DNG and RW2 files, including Explorer file associations from *Options → General → Camera RAW*.
 
 ## Supported formats
 
@@ -71,7 +73,18 @@ The desktop viewer opens these formats natively, including animation where the f
 | JPEG | `.jpg` / `.jpeg` | — |
 | TIFF | `.tif` / `.tiff` | — |
 | WebP | `.webp` | ✅ |
+| Canon RAW | `.cr2` / `.cr3` | — |
+| Nikon RAW | `.nef` | — |
+| Sony RAW | `.arw` | — |
+| Fujifilm RAW | `.raf` | — |
+| Olympus RAW | `.orf` | — |
+| Adobe DNG | `.dng` | — |
+| Panasonic RAW | `.rw2` | — |
 
+> RAW decoding uses LibRaw and produces an 8‑bit sRGB image with the camera white balance applied.
+> Quality, half‑size decoding and auto‑brightness are configurable in the ini file — see
+> **[docs/RAW_SUPPORT.md](docs/RAW_SUPPORT.md)** for the full list, build notes and known limits.
+>
 > The **[website](https://voidimageviewer.com/supported-formats)** also hosts in‑depth guides and a
 > free browser‑based preview for many modern web formats (WebP, AVIF, HEIC, SVG, TIFF, JPEG XL and
 > more) so you can inspect a file before you install anything.

@@ -7,10 +7,11 @@
 一款 Windows 平台的轻量级图片查看器，支持 GIF / WEBP 动图。
 尽可能快速地打开并显示 **BMP、GIF、ICO、PNG、JPG、TIF 和 WEBP** 图片，
 并尽可能精确地播放 GIF / WEBP 动画。
+同时内置 LibRaw 解码器，可直接打开 **CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2** 等相机 RAW 文件。
 
 <p align="center">
-  <a href="https://github.com/fengjun8/voidImageViewer/blob/master/LICENSE"><img alt="协议：MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-  <a href="https://github.com/fengjun8/voidImageViewer/releases"><img alt="版本" src="https://img.shields.io/badge/version-1.0.0.15-blue"></a>
+  <a href="./LICENSE"><img alt="协议：MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+  <a href="#download"><img alt="版本" src="https://img.shields.io/badge/version-1.0.0.15-blue"></a>
   <img alt="平台" src="https://img.shields.io/badge/platform-Windows_10%20%7C%2011-lightgrey">
   <img alt="体积" src="https://img.shields.io/badge/size-~1.1%20MB-green">
   <a href="https://voidimageviewer.com"><img alt="官网" src="https://img.shields.io/badge/website-voidimageviewer.com-14b8a6"></a>
@@ -54,6 +55,7 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 - **便携或安装皆可**——从文件夹或 U 盘直接运行，或安装并注册文件关联。
 - **复制图片 / 复制文件名**、打印、设为桌面背景，以及详细的属性查看。
 - **Everything 搜索集成**（可选），跨全盘定位与随机浏览图片。
+- **相机 RAW 支持**：CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2，并可在 *选项 → 常规 → Camera RAW* 中一键关联到资源管理器。
 
 ## 支持的格式
 
@@ -68,7 +70,18 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 | JPEG | `.jpg` / `.jpeg` | — |
 | TIFF | `.tif` / `.tiff` | — |
 | WebP | `.webp` | ✅ |
+| 佳能 Canon RAW | `.cr2` / `.cr3` | — |
+| 尼康 Nikon RAW | `.nef` | — |
+| 索尼 Sony RAW | `.arw` | — |
+| 富士 Fujifilm RAW | `.raf` | — |
+| 奥巴 Olympus RAW | `.orf` | — |
+| Adobe DNG | `.dng` | — |
+| 松下 Panasonic RAW | `.rw2` | — |
 
+> RAW 解码基于 LibRaw，输出应用了相机白平衡的 8‑bit sRGB 图像。
+> 解码质量、半尺寸快速模式与自动亮度可在 ini 中调整，
+> 完整参数、构建说明与已知限制见 **[docs/RAW_SUPPORT.md](docs/RAW_SUPPORT.md)**。
+>
 > **[官网](https://voidimageviewer.com/zh/supported-formats)** 还提供多种现代网页图片格式（WebP、AVIF、HEIC、SVG、TIFF、JPEG XL 等）
 > 的详细指南与免费在线预览，让你在安装之前就能先查看文件。
 
