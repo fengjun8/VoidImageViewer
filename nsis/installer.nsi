@@ -1,4 +1,4 @@
-﻿;
+﻿﻿;
 ; Copyright 2025 voidtools / David Carpenter
 ; 
 ; Multi-language and multi-VS version support added by hesphoros (2026)
