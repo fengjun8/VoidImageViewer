@@ -100,6 +100,7 @@
 #define IDC_ORF                         1060
 #define IDC_DNG                         1061
 #define IDC_RW2                         1062
+#define IDC_ESCAPE_QUITS                1063
 
 // Next default values for new objects
 // 
@@ -108,7 +109,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        130
 #define _APS_NEXT_COMMAND_VALUE         40048
-#define _APS_NEXT_CONTROL_VALUE         1063
+#define _APS_NEXT_CONTROL_VALUE         1064
 #define _APS_NEXT_SYMED_VALUE           109
 #endif
 #endif

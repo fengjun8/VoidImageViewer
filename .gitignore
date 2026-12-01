@@ -1,0 +1,25 @@
+# build outputs
+vs2026/x64/
+vs2026/Release/
+vs2026/Debug/
+vs2026/ARM/
+vs2026/ARM64/
+vs2026/voidImageViewer/
+vs2019/x64/
+vs2019/Release/
+vs2019/Debug/
+vs2019/ARM/
+vs2019/ARM64/
+vs2019/voidImageViewer/
+
+# generated installers
+nsis/*.exe
+
+# release packages
+dist/
+
+# local tooling / agent folders
+.workbuddy/
+backup/
+.trae/
+.migration/

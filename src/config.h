@@ -129,6 +129,9 @@ extern int config_raw_quality; // LibRaw user_qual: 0=linear, 1=VNG, 3=AHD, 11=D
 extern BYTE config_raw_fast; // 1 = half size decode (faster, lower resolution)
 extern BYTE config_raw_auto_bright; // 1 = auto brightness like a camera JPEG
 
+// 1 = pressing Esc while fullscreen quits the app instead of leaving fullscreen.
+extern BYTE config_escape_closes_in_fullscreen;
+
 #ifdef __cplusplus
 }
 #endif

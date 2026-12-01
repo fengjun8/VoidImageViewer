@@ -9,6 +9,9 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\third_party\libraw;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>LIBRAW_NODLL;LIBRAW_BUILDLIB;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- /openmp:llvm defines _OPENMP, libraw_types.h then auto-defines LIBRAW_USE_OPENMP.
+           LLVM OpenMP runtime (libomp) is statically linked, no vcomp140.dll needed -->
+      <AdditionalOptions>/openmp:llvm %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>

@@ -180,9 +180,9 @@ static const utf8_t *_localization_string_array_en_us[LOCALIZATION_ID_COUNT] =
 	"Home &Page", // LOCALIZATION_ID_HOME_PAGE,
 	"&Donate", // LOCALIZATION_ID_DONATE,
 	"&About", // LOCALIZATION_ID_ABOUT,
-	"https://www.voidtools.com/support/voidimageviewer/", // LOCALIZATION_ID_HELP_SUPPORT_URL,
-	"https://www.voidtools.com/donate/", // LOCALIZATION_ID_HELP_DONATE_URL,
-	"https://www.voidtools.com/", // LOCALIZATION_ID_HELP_WEBSITE_URL,
+	"https://voidimageviewer.com/", // LOCALIZATION_ID_HELP_SUPPORT_URL,
+	"https://buymeacoffee.com/fj3704r", // LOCALIZATION_ID_HELP_DONATE_URL,
+	"https://voidimageviewer.com/", // LOCALIZATION_ID_HELP_WEBSITE_URL,
 
 	// Toolbar
 	"Previous Image", // LOCALIZATION_ID_TOOLBAR_PREVIOUS_IMAGE_BUTTON,
@@ -247,8 +247,8 @@ static const utf8_t *_localization_string_array_en_us[LOCALIZATION_ID_COUNT] =
 	"Search Everything", // LOCALIZATION_ID_SEARCH_EVERYTHING,
 	"Randomize", // LOCALIZATION_ID_RANDOMIZE,
 	"Copyright © %d David Carpenter", // LOCALIZATION_ID_ABOUT_COPYRIGHT_FORMAT,
-	"david.carpenter@voidtools.com", // LOCALIZATION_ID_ABOUT_EMAIL,
-	"www.voidtools.com", // LOCALIZATION_ID_ABOUT_WEBSITE,
+	"service@voidimageviewer.com", // LOCALIZATION_ID_ABOUT_EMAIL,
+	"voidimageviewer.com", // LOCALIZATION_ID_ABOUT_WEBSITE,
 	
 	// Everything
 	"Everything not available", // LOCALIZATION_ID_EVERYTHING_NOT_AVAILABLE_MESSAGE,
@@ -297,4 +297,8 @@ static const utf8_t *_localization_string_array_en_us[LOCALIZATION_ID_COUNT] =
 	"Zoom", // LOCALIZATION_ID_OPTIONS_ACTION_ZOOM_COMBOBOX,
 	"Next/Prev", // LOCALIZATION_ID_OPTIONS_ACTION_NEXT_PREV_COMBOBOX,
 	"Prev/Next", // LOCALIZATION_ID_OPTIONS_ACTION_PREV_NEXT_COMBOBOX,
+
+	// View menu additions (fork)
+	"Pixel &Info", // LOCALIZATION_ID_VIEW_PIXEL_INFO,
+	"Esc &quits from fullscreen", // LOCALIZATION_ID_ESCAPE_QUITS_FULLSCREEN,
 };

@@ -127,10 +127,10 @@ HKEY_CURRENT_USER\Software\Classes\voidImageViewer.cr2\shell\open\command
 | --- | --- | --- | --- | --- |
 | 加速比 | 1.28x | 1.51x | 1.61x | 1.66x |
 
-所以“2~3 倍”是 LibRaw 在 4 核以上、配合较重算法（DHT/AAHD）时的乐观说法；对默认 AHD，8 核实际提升在 1.6 倍左右，CR3 因为解压阶段也能并行会更高。开启方式：VS 工程加 `/openmp`，并在 `raw.props` 里加 `LIBRAW_USE_OPENMP` 宏；然后随程序分发 `vcomp140.dll`。
+所以“2~3 倍”是 LibRaw 在 4 核以上、配合较重算法（DHT/AAHD）时的乐观说法；对默认 AHD，8 核实际提升在 1.6 倍左右，CR3 因为解压阶段也能并行会更高。**vs2026 工程已启用**：`vs2026/raw.props` 中加入 `/openmp:llvm`（LLVM OpenMP 运行时，`libraw_types.h` 会根据 `_OPENMP` 自动定义 `LIBRAW_USE_OPENMP`，命令行不要重复定义该宏）。注意 MSVC 不提供静态 libomp，需要随 exe 分发 `libomp140.x86_64.dll`（约 650KB，位于 VC Redist 的 `OpenMP.LLVM` 目录），exe 优先从自身目录加载。vs2019 工程的 MSVC 不支持 `/openmp:llvm` 的 worksharing，保持关闭。
 
 ## 已知限制 / 可继续做的
 
 1. **没有两段式预览**：目前是直接完整解码。如果需要“先显示内嵌 JPEG 缩略图、再替换为完整图像”，`rawdec_get_thumb()` 已经能取出内嵌预览（JPEG / RGB），在加载线程里发两次 `_VIV_REPLY_LOAD_IMAGE_FIRST_FRAME` 即可实现。
-2. **未启用 OpenMP**：LibRaw 可以用 `/openmp`（MSVC）或 `-fopenmp`（clang/gcc）并行去马赛克、小波降噪和 CR3 解压。实测单线程解码里可并行的部分约占 40%~56%（见上一节表格），8 核下理论加速约 1.6~1.7 倍，CR3 因为解压也能并行可到 2 倍以上。代价是 MSVC 需要随程序带 `vcomp140.dll`（约 200KB），与单文件绿色版定位冲突，故默认关闭。
+2. **OpenMP（vs2026 已启用）**：`/openmp:llvm` 并行去马赛克、CR3 解压。实测 8 核理论加速约 1.6~1.7 倍（CR3 可到 2 倍以上）。代价是需要随程序分发 `libomp140.x86_64.dll`（约 650KB），单文件绿色版如需去掉，删除 `raw.props` 中的 `/openmp:llvm` 重编译即可。vs2019 工程未启用。
 3. **缩略图/资源管理器预览**：需要单独实现 `IThumbnailProvider`，不在本次范围内。

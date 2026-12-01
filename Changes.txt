@@ -1,3 +1,21 @@
+Tuesday, 1 December 2026: Version 1.0.0.16
+	added camera RAW support (CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2 and more), decoded by a bundled LibRaw build.
+	added camera RAW file associations to the options page (Options -> General -> Camera RAW).
+	camera RAW decoding is multi-threaded (OpenMP parallel demosaic and CR3 decompression).
+	rotating camera RAW files now rotates the displayed image in memory instead of calling the shell (fixes a "no application associated" error).
+	added an English and Simplified Chinese interface, selected automatically to match the system language.
+	added a View menu toggle for pixel info (POS/RGB shown in the status bar).
+	added an option to let Esc quit the application from fullscreen instead of only leaving fullscreen.
+	navigation sort now defaults to name to match Windows Explorer.
+	the homepage moved to voidimageviewer.com (Simplified Chinese users get /zh).
+	the donate link moved to buymeacoffee.com/fj3704r.
+	the About dialog now shows service@voidimageviewer.com.
+	the installer now bundles the OpenMP runtime (libomp140.x86_64.dll).
+	added UI option for config_title_bar_format. (by hesphoros)
+	option to show full path like MPC. (by hesphoros)
+	fixed controls in view options page being 1 pixel too long
+	fixed jump-to up/down focus
+
 Monday, 12 January 2026: Version 1.0.0.15
 	fixed an issue with scrolling large images.
 	improved position offset when using numpad keys.

@@ -234,6 +234,12 @@
 // *option to show full path like MPC. (by hesphoros)
 // *fix controls in view options page being 1 pixel too long
 // *fix jump-to up/down focus
+// *add camera RAW support via LibRaw (CR2/CR3/NEF/ARW/RAF/ORF/DNG/RW2 + 17 more)
+// *enable OpenMP parallel decode (/openmp:llvm, static libomp runtime)
+// *homepage moved to voidimageviewer.com (zh -> /zh), donate -> buymeacoffee.com/fj3704r
+// *RAW rotate no longer shells out (no "no application associated" error), rotates in memory
+// *default nav sort is now Name to match Windows Explorer (upstream issue #54)
+// *add View menu toggle for pixel info (POS/RGB in status bar, upstream issue #83)
 
 
 #define _VIV_WM_REPLY							(WM_USER+1)
@@ -267,6 +273,21 @@
 			#else
 				#error unknown target machine.
 			#endif
+		#endif
+	#endif
+#endif
+
+// OpenMP runtime file name, differs per architecture
+#ifdef VERSION_X64
+	#define _VIV_OMP_RUNTIME_FILENAME "libomp140.x86_64.dll"
+#else
+	#ifdef VERSION_X86
+		#define _VIV_OMP_RUNTIME_FILENAME "libomp140.i386.dll"
+	#else
+		#ifdef VERSION_ARM64
+			#define _VIV_OMP_RUNTIME_FILENAME "libomp140.aarch64.dll"
+		#else
+			#define _VIV_OMP_RUNTIME_FILENAME "libomp140.x86_64.dll"
 		#endif
 	#endif
 #endif
@@ -826,6 +847,7 @@ static _viv_command_t _viv_commands[] =
 	{LOCALIZATION_ID_FRAME,MF_STRING|MF_OWNERDRAW,_VIV_MENU_VIEW,VIV_ID_VIEW_THICKFRAME},
 	{LOCALIZATION_ID_MENU,MF_STRING,_VIV_MENU_VIEW,VIV_ID_VIEW_MENU},
 	{LOCALIZATION_ID_STATUS_BAR,MF_STRING,_VIV_MENU_VIEW,VIV_ID_VIEW_STATUS},
+	{LOCALIZATION_ID_VIEW_PIXEL_INFO,MF_STRING,_VIV_MENU_VIEW,VIV_ID_VIEW_PIXEL_INFO},
 	{LOCALIZATION_ID_CONTROLS,MF_STRING,_VIV_MENU_VIEW,VIV_ID_VIEW_CONTROLS},
 	{LOCALIZATION_ID_PRESET,MF_POPUP,_VIV_MENU_VIEW,_VIV_MENU_VIEW_PRESET},
 	{LOCALIZATION_ID_MINIMAL,MF_STRING,_VIV_MENU_VIEW_PRESET,VIV_ID_VIEW_PRESET_1},
@@ -2031,7 +2053,13 @@ static void _viv_command_with_is_key_repeat(int command_id,int is_key_repeat)
 			config_show_status = !config_show_status;
 			_viv_update_frame();
 			break;
-			
+
+		case VIV_ID_VIEW_PIXEL_INFO:
+			config_pixel_info = !config_pixel_info;
+			_viv_update_src_pixel(1,0);
+			_viv_status_update();
+			break;
+	
 		case VIV_ID_VIEW_CONTROLS:
 			config_show_controls = !config_show_controls;
 			_viv_update_frame();
@@ -4749,6 +4777,8 @@ static int _viv_process_install_command_line_options(wchar_t *cl)
 		_viv_install_copy_file(install_path,temp_path,(const utf8_t *)"voidImageViewer.exe",1);
 		_viv_install_copy_file(install_path,temp_path,(const utf8_t *)"Uninstall.exe",0);
 		_viv_install_copy_file(install_path,temp_path,(const utf8_t *)"Changes.txt",0);
+		// OpenMP runtime (optional, present in OpenMP-enabled builds)
+		_viv_install_copy_file(install_path,temp_path,(const utf8_t *)_VIV_OMP_RUNTIME_FILENAME,0);
 		
 		if (install_options[0])
 		{
@@ -4778,6 +4808,7 @@ static int _viv_process_install_command_line_options(wchar_t *cl)
 		_viv_uninstall_delete_file(uninstall_path,(const utf8_t *)"Uninstall.exe");
 		_viv_uninstall_delete_file(uninstall_path,(const utf8_t *)"Changes.txt");
 		_viv_uninstall_delete_file(uninstall_path,(const utf8_t *)"voidImageViewer.ini");
+		_viv_uninstall_delete_file(uninstall_path,(const utf8_t *)_VIV_OMP_RUNTIME_FILENAME);
 		_viv_uninstall_delete_file(uninstall_path,(const utf8_t *)"voidImageViewer.exe");
 		
 		RemoveDirectory(uninstall_path);
@@ -6468,6 +6499,14 @@ static int _viv_is_msg(MSG *msg)
 
 						if (_viv_is_fullscreen)
 						{
+							// optional one-press escape: quit instead of leaving fullscreen (upstream issue #93)
+							if (config_escape_closes_in_fullscreen)
+							{
+								_viv_exit();
+
+								return 1;
+							}
+
 							_viv_toggle_fullscreen();
 							
 							// also pause slideshow
@@ -7217,6 +7256,7 @@ static void _viv_check_menus(HMENU hmenu)
 	CheckMenuItem(hmenu,VIV_ID_VIEW_MENU,config_show_menu ? MF_CHECKED : MF_UNCHECKED);
 	CheckMenuItem(hmenu,VIV_ID_VIEW_CONTROLS,config_show_controls ? MF_CHECKED : MF_UNCHECKED);
 	CheckMenuItem(hmenu,VIV_ID_VIEW_STATUS,config_show_status ? MF_CHECKED : MF_UNCHECKED);
+	CheckMenuItem(hmenu,VIV_ID_VIEW_PIXEL_INFO,config_pixel_info ? MF_CHECKED : MF_UNCHECKED);
 	CheckMenuItem(hmenu,VIV_ID_VIEW_ALLOW_SHRINKING,config_allow_shrinking ? MF_CHECKED : MF_UNCHECKED);
 	CheckMenuItem(hmenu,VIV_ID_VIEW_KEEP_ASPECT_RATIO,config_keep_aspect_ratio ? MF_CHECKED : MF_UNCHECKED);
 	CheckMenuItem(hmenu,VIV_ID_VIEW_FILL_WINDOW,fill_window ? MF_CHECKED : MF_UNCHECKED);
@@ -7772,9 +7812,11 @@ static void _viv_edit_rotate(int counterclockwise)
 		// FIXME: we need to wait for image to load.
 		if (_viv_frame_loaded_count == _viv_frame_count)
 		{
-			// this tends to fail if called too quickly after a previous call
-			// can't seem to catch the error ..
-			if (os_shell_execute(_viv_hwnd,_viv_current_fd->cFileName,1,counterclockwise ? "rotate270" : "rotate90",0))
+			// camera RAW files have no lossless rotate shell verb; shell-execute would
+			// pop a "no application associated" error dialog. rotate the displayed
+			// image in memory only, the file itself is never modified.
+			if (_viv_is_raw_filename(_viv_current_fd->cFileName) ||
+				os_shell_execute(_viv_hwnd,_viv_current_fd->cFileName,1,counterclockwise ? "rotate270" : "rotate90",0))
 			{
 				int i;
 				int temp;
@@ -8014,6 +8056,13 @@ static INT_PTR CALLBACK _viv_options_general_proc(HWND hwnd,UINT msg,WPARAM wPar
 			{
 				CheckDlgButton(hwnd,IDC_STARTMENU,BST_CHECKED);
 			}
+			
+			if (config_escape_closes_in_fullscreen)
+			{
+				CheckDlgButton(hwnd,IDC_ESCAPE_QUITS,BST_CHECKED);
+			}
+			
+			os_SetDlgItemText(hwnd,IDC_ESCAPE_QUITS,localization_get_string(LOCALIZATION_ID_ESCAPE_QUITS_FULLSCREEN));
 			
 			return FALSE;
 		}
@@ -8716,6 +8765,8 @@ static INT_PTR CALLBACK _viv_options_proc(HWND hwnd,UINT msg,WPARAM wParam,LPARA
 								_viv_append_admin_param(params,(const utf8_t *)"nostartmenu");
 							}
 						}
+						
+						config_escape_closes_in_fullscreen = (IsDlgButtonChecked(general_page,IDC_ESCAPE_QUITS) == BST_CHECKED) ? 1 : 0;
 						
 						
 						for(exti=0;exti<_VIV_ASSOCIATION_COUNT;exti++)
@@ -9740,6 +9791,14 @@ static INT_PTR CALLBACK _viv_about_proc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM 
 				return (LRESULT)GetStockObject(BLACK_BRUSH);
 			}
 			else
+			if ((HWND)lParam == GetDlgItem(hwnd,IDC_ABOUTEMAIL))
+			{
+				// clickable link: draw the address in link blue
+				SetTextColor((HDC)wParam,RGB(0,0,255));
+				SetBkColor((HDC)wParam,RGB(255,255,255));
+				return (LRESULT)GetStockObject(WHITE_BRUSH);
+			}
+			else
 			{
 				SetTextColor((HDC)wParam,RGB(0,0,0));
 				SetBkColor((HDC)wParam,RGB(255,255,255));
@@ -9813,6 +9872,19 @@ static INT_PTR CALLBACK _viv_about_proc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM 
 				case IDOK:
 				case IDCANCEL:
 					EndDialog(hwnd,0);
+					break;
+
+				case IDC_ABOUTEMAIL:
+					// STN_CLICKED from the SS_NOTIFY link: open the default mail client
+					if (HIWORD(wParam) == STN_CLICKED)
+					{
+						wchar_t mail_buf[STRING_SIZE];
+
+						string_copy_utf8_string(mail_buf,(const utf8_t *)"mailto:");
+						string_cat_utf8(mail_buf,localization_get_string(LOCALIZATION_ID_ABOUT_EMAIL));
+
+						ShellExecuteW(hwnd,L"open",mail_buf,NULL,NULL,SW_SHOWNORMAL);
+					}
 					break;
 			}
 

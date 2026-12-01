@@ -40,7 +40,7 @@ int config_slideshow_rate = 5000;
 BYTE config_allow_shrinking = 1; // prevent resizing an image below 100%
 BYTE config_shrink_blit_mode = CONFIG_SHRINK_BLIT_MODE_HALFTONE; // shrink filter
 BYTE config_mag_filter = CONFIG_MAG_FILTER_COLORONCOLOR; // magnify filter
-BYTE config_nav_sort = CONFIG_NAV_SORT_DATE_MODIFIED; // current navigation sort.
+BYTE config_nav_sort = CONFIG_NAV_SORT_NAME; // current navigation sort. sort by name by default to match Windows Explorer (issue #54)
 BYTE config_nav_sort_ascending = 0; // sort navigation ascending or descending.
 BYTE config_keep_aspect_ratio = 1; // stretch images with the original aspect ratio.
 BYTE config_fill_window = 0; // stretch the image to fill the window
@@ -93,6 +93,7 @@ int config_add_command_line_timeout = 500;
 int config_raw_quality = 3; // AHD
 BYTE config_raw_fast = 0;
 BYTE config_raw_auto_bright = 1;
+BYTE config_escape_closes_in_fullscreen = 0; // 1 = Esc in fullscreen quits the app instead of leaving fullscreen
 
 static void _config_load_settings_by_location(const wchar_t *path,int is_root)
 {
@@ -167,6 +168,7 @@ static void _config_load_settings_by_location(const wchar_t *path,int is_root)
 		config_raw_quality = ini_get_int(ini,(const utf8_t *)"raw_quality",config_raw_quality);
 		config_raw_fast = ini_get_int(ini,(const utf8_t *)"raw_fast",config_raw_fast);
 		config_raw_auto_bright = ini_get_int(ini,(const utf8_t *)"raw_auto_bright",config_raw_auto_bright);
+		config_escape_closes_in_fullscreen = ini_get_int(ini,(const utf8_t *)"escape_closes_in_fullscreen",config_escape_closes_in_fullscreen);
 
 		if (is_root)
 		{
@@ -354,6 +356,7 @@ static void _config_save_settings_by_location(const wchar_t *path,int is_root)
 			_config_write_int(h,"raw_quality",config_raw_quality);
 			_config_write_int(h,"raw_fast",config_raw_fast);
 			_config_write_int(h,"raw_auto_bright",config_raw_auto_bright);
+			_config_write_int(h,"escape_closes_in_fullscreen",config_escape_closes_in_fullscreen);
 		
 			// save keys
 			{

@@ -8,12 +8,13 @@ A lightweight image viewer for Windows with animated GIF / WEBP support.
 Opens and displays **BMP, GIF, ICO, PNG, JPG, TIF and WEBP** images as fast as possible,
 and animates GIF / WEBP files as accurately as possible.
 Camera RAW files (**CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2** and more) open too, decoded by a bundled LibRaw build.
+The interface ships in **English and 简体中文** — picked automatically to match your system language.
 
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-  <a href="#download"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0.15-blue"></a>
+  <a href="#download"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0.16-blue"></a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows_10%20%7C%2011-lightgrey">
-  <img alt="Size" src="https://img.shields.io/badge/size-~1.1%20MB-green">
+  <img alt="Size" src="https://img.shields.io/badge/size-~1.7%20MB-green">
   <a href="https://voidimageviewer.com"><img alt="Website" src="https://img.shields.io/badge/website-voidimageviewer.com-14b8a6"></a>
 </p>
 
@@ -36,6 +37,7 @@ Camera RAW files (**CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2** and more) open too,
 - [Screenshots](#screenshots)
 - [Download](#download)
 - [Installation](#installation)
+- [What's new in 1.0.0.16](#whats-new-in-1010016)
 - [Building from source](#building-from-source)
 - [The website](#the-website)
 - [Credits & copyright](#credits--copyright)
@@ -58,7 +60,8 @@ no sign‑up — just your pictures, rendered fast.
 - **Portable or installed** — run it from a folder or a USB drive, or install with file associations.
 - **Copy image / copy filename**, print, set as desktop background, and a detailed properties view.
 - **Everything search integration** (optional) for locating and randomizing images across your drives.
-- **Camera RAW support** for CR2, CR3, NEF, ARW, RAF, ORF, DNG and RW2 files, including Explorer file associations from *Options → General → Camera RAW*.
+- **Camera RAW support** for CR2, CR3, NEF, ARW, RAF, ORF, DNG and RW2 files — plus 17 more LibRaw-readable extensions (3FR, CRW, DCR, ERF, FFF, GPR, IIQ, KDC, MEF, MOS, MRW, NRW, PEF, RWL, SRW, X3F) — including Explorer file associations from *Options → General → Camera RAW*. RAW decoding is multi-threaded (OpenMP).
+- **Bilingual interface** — English and Simplified Chinese built in; the UI language is picked automatically to match your system language (Chinese systems get 简体中文).
 
 ## Supported formats
 
@@ -82,8 +85,11 @@ The desktop viewer opens these formats natively, including animation where the f
 | Panasonic RAW | `.rw2` | — |
 
 > RAW decoding uses LibRaw and produces an 8‑bit sRGB image with the camera white balance applied.
-> Quality, half‑size decoding and auto‑brightness are configurable in the ini file — see
-> **[docs/RAW_SUPPORT.md](docs/RAW_SUPPORT.md)** for the full list, build notes and known limits.
+> In addition to the eight formats listed above, the viewer will open any other LibRaw‑readable
+> RAW file: `.3fr .crw .dcr .erf .fff .gpr .iiq .kdc .mef .mos .mrw .nrw .pef .rwl .srw .x3f`.
+> Quality, half‑size decoding and auto‑brightness are configurable in the ini file, and the
+> decoder runs multi‑threaded (OpenMP) — see **[docs/RAW_SUPPORT.md](docs/RAW_SUPPORT.md)** for
+> the full list, build notes and known limits.
 >
 > The **[website](https://voidimageviewer.com/supported-formats)** also hosts in‑depth guides and a
 > free browser‑based preview for many modern web formats (WebP, AVIF, HEIC, SVG, TIFF, JPEG XL and
@@ -97,7 +103,7 @@ The desktop viewer opens these formats natively, including animation where the f
 
 **General options**
 
-![void Image Viewer general options](https://www.voidtools.com/voidImageViewer.Options.General10.png)
+![void Image Viewer general options](docs/images/options-general-en.png)
 
 **View options**
 
@@ -130,12 +136,29 @@ Pick whichever route suits you — both are free and open source.
 If Windows SmartScreen warns on first run, choose **More info → Run anyway**. The website's
 [installation guide](https://voidimageviewer.com/installation) walks through this with screenshots.
 
+## What's new in 1.0.0.16
+
+- **Camera RAW support** — CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2 and more open directly, decoded by a bundled LibRaw build, with Explorer file associations in *Options → General → Camera RAW*. Decoding runs multi-threaded (OpenMP) for faster opening, especially on CR3.
+- **Bilingual interface** — English and Simplified Chinese, picked automatically to match your system language.
+- **RAW rotation fix** — rotating a camera RAW file now rotates the displayed image in memory instead of calling the shell, so no more "no application associated" error.
+- **Pixel info toggle** — show POS/RGB readouts in the status bar via *View → Pixel Info*.
+- **One-press escape** — an optional *Options → General* switch makes Esc quit the app straight from fullscreen instead of only leaving fullscreen.
+- **Name sort by default** — navigation now sorts by name, matching Windows Explorer.
+- **New homepage & donation** — [voidimageviewer.com](https://voidimageviewer.com) (Simplified Chinese users get [/zh](https://voidimageviewer.com/zh)); donations moved to [buymeacoffee.com/fj3704r](https://buymeacoffee.com/fj3704r). The About dialog now shows [service@voidimageviewer.com](mailto:service@voidimageviewer.com).
+- **Installer improvements** — the installer bundles the OpenMP runtime and the version was bumped to 1.0.0.16. UI fixes and the full-path title bar option by hesphoros.
+
+The full history lives in [`Changes.txt`](./Changes.txt).
+
 ## Building from source
 
 The repository contains ready‑to‑open Visual Studio solutions:
 
-- `vs2026/`, `vs2019/` and `vs2005/` — solution and project files for the matching toolsets.
+- `vs2026/` and `vs2019/` — solution and project files for the matching toolsets
+  (VS2019 builds full RAW support; OpenMP parallel decode is enabled in the vs2026 build).
 - `libwebp/` — the bundled Google WebP library used for WEBP decoding and animation.
+- `third_party/libraw/` — the bundled LibRaw sources for camera RAW decoding (imported via
+  `raw.props`; the vs2026 build enables OpenMP parallel decode and needs
+  `libomp140.x86_64.dll` next to the exe, or ship it in the installer).
 - `src/` and `res/` — application source and resources; `nsis/` — the installer script.
 
 Open the solution that matches your Visual Studio version, build, and run. The code is MIT licensed,
@@ -152,7 +175,8 @@ maintained by this fork's owner. It brings everything together in one place:
 - **Installation guide, features, screenshots and FAQ** — everything you need to get started.
 
 The software itself makes no network requests, and the online preview never uploads your files. For
-questions about the website, see [voidimageviewer.com/contact](https://voidimageviewer.com/contact);
+questions about the website, see [voidimageviewer.com/contact](https://voidimageviewer.com/contact)
+or email [service@voidimageviewer.com](mailto:service@voidimageviewer.com);
 for the software, use the upstream channels below.
 
 ## Credits & copyright
@@ -161,9 +185,16 @@ for the software, use the upstream channels below.
   original project and its official releases are maintained at
   [voidtools/voidImageViewer](https://github.com/voidtools/voidImageViewer) and the
   [voidtools forum](https://www.voidtools.com/forum/viewtopic.php?t=5623).
+- **Fork modifications** — Copyright 2026 [fengjun8](https://github.com/fengjun8), also licensed
+  under the MIT License (RAW support, bilingual UI, OpenMP decode and this website's build).
 - **WebP** — Copyright (c) 2010, Google Inc. All rights reserved (bundled under `libwebp/`).
+- **LibRaw** — Copyright © 2008-2025 LibRaw LLC, dual licensed under LGPL-2.1 / CDDL-1.0
+  (bundled under `third_party/libraw/`, license texts included).
+- **LLVM OpenMP runtime** — Copyright © 2003-2025 The LLVM Project contributors,
+  Apache License 2.0 with LLVM Exceptions (`libomp140.x86_64.dll`).
 - **This fork & website** — maintained by [fengjun8](https://github.com/fengjun8); the multilingual
-  download site is at [voidimageviewer.com](https://voidimageviewer.com).
+  download site is at [voidimageviewer.com](https://voidimageviewer.com). Contact:
+  [service@voidimageviewer.com](mailto:service@voidimageviewer.com).
 
 The full text of both upstream licenses is in the [`LICENSE`](./LICENSE) file. The original copyright
 notices above are retained as required by those licenses.

@@ -1,4 +1,4 @@
-;
+﻿;
 ; Copyright 2025 voidtools / David Carpenter
 ; 
 ; Multi-language and multi-VS version support added by hesphoros (2026)
@@ -27,7 +27,7 @@
 
 ; Visual Studio version configuration
 ; Can be overridden via command line: makensis.exe /DVS_VERSION=vs2026 installer.nsi
-; Supported versions: vs2005, vs2019, vs2026, etc.
+; Supported versions: vs2019, vs2026, etc.
 ; Added by hesphoros (2026)
 !ifndef VS_VERSION
 	!define VS_VERSION "vs2026"  ; Default VS version
@@ -39,13 +39,8 @@
 	!define BUILD_CONFIG "Release"  ; Default build configuration
 !endif
 
-; Language configuration
-; Can be overridden via command line: makensis.exe /DLANG=Chinese installer.nsi
-; Supported languages: English, Chinese
-; Added by hesphoros (2026)
-!ifndef LANG
-	!define LANG "Chinese"  ; Default language
-!endif
+; Language: the installer bundles English and Simplified Chinese and picks the
+; language automatically from the system locale. No language define needed.
 
 ; we need admin access to write to program files and registry (associations).
 RequestExecutionLevel user
@@ -62,20 +57,9 @@ XPStyle on
 !include InstallOptions.nsh
 !include FileFunc.nsh
 
-; Language-specific file names
-!if "${LANG}" == "Chinese"
-	!define LICENSE_FILE "installer_license_Chinese.txt"
-	!define INSTALL_OPTIONS_FILE "InstallOptions_Chinese.ini"
-	!define INSTALL_OPTIONS2_FILE "InstallOptions2_Chinese.ini"
-	!define LANG_CODE "zh-CN"
-	!define LANG_NAME "Chinese"
-!else
-	!define LICENSE_FILE "installer_license_English.txt"
-	!define INSTALL_OPTIONS_FILE "InstallOptions.ini"
-	!define INSTALL_OPTIONS2_FILE "InstallOptions2.ini"
-	!define LANG_CODE "en-US"
-	!define LANG_NAME "English"
-!endif
+; both language variants of the option pages are bundled and selected at runtime
+Var install_options_file
+Var install_options2_file
 
 !ifdef x64
 	
@@ -101,13 +85,13 @@ BrandingText "void Image Viewer ${VERSION}${BETAVERSION} (${TARGETMACHINE}) Setu
 SetCompressor /SOLID lzma
 Name "void Image Viewer"
 
-; Output file name with language code
-OutFile "voidImageViewer-${VERSION}${BETAVERSION}.${TARGETMACHINE}.${LANG_CODE}-Setup.exe"
+; Output file name (no language suffix, one installer for all languages)
+OutFile "voidImageViewer-${VERSION}${BETAVERSION}-${TARGETMACHINE}-Setup.exe"
 	
 ; MUI settings
 !define MUI_ICON "..\res\voidImageViewer.ico"
 
-!insertmacro MUI_PAGE_LICENSE "${LICENSE_FILE}"
+!insertmacro MUI_PAGE_LICENSE "$(MUILicense)"
 
 !insertmacro MUI_PAGE_DIRECTORY
 
@@ -124,12 +108,18 @@ Page custom InstallOptions2
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_UNPAGE_FINISH
 
-; Language selection
-!if "${LANG}" == "Chinese"
-	!insertmacro MUI_LANGUAGE "SimpChinese"
-!else
-	!insertmacro MUI_LANGUAGE "English"
-!endif
+; Languages: both embedded, NSIS picks one from the system locale.
+; MUI requires language inserts to come after all MUI_[UN]PAGE_* macros.
+!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "SimpChinese"
+
+LicenseLangString MUILicense ${LANG_ENGLISH} "installer_license_English.txt"
+LicenseLangString MUILicense ${LANG_SIMPCHINESE} "installer_license_Chinese.txt"
+
+LangString TEXT_INSTALL_OPTIONS ${LANG_ENGLISH} "Select Install Options"
+LangString TEXT_INSTALL_OPTIONS ${LANG_SIMPCHINESE} "选择安装选项"
+LangString TEXT_INSTALL_OPTIONS_SUB ${LANG_ENGLISH} "Choose any additional install options."
+LangString TEXT_INSTALL_OPTIONS_SUB ${LANG_SIMPCHINESE} "选择附加安装选项。"
 
 !insertmacro GetOptions
 
@@ -144,14 +134,25 @@ VIAddVersionKey "LegalTrademarks" ""
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2025 David Carpenter"
 VIAddVersionKey "FileDescription" "void Image Viewer Setup"
 
-VIAddVersionKey "FileVersion" "${VERSION}${BETAVERSION}.${TARGETMACHINE}.${LANG_CODE}"
-VIAddVersionKey "ProductVersion" "${VERSION}${BETAVERSION}.${TARGETMACHINE}.${LANG_CODE}"
+VIAddVersionKey "FileVersion" "${VERSION}${BETAVERSION}.${TARGETMACHINE}"
+VIAddVersionKey "ProductVersion" "${VERSION}${BETAVERSION}.${TARGETMACHINE}"
 
 Function .onInit
 
-	; init options with language-specific files.
-	!insertmacro INSTALLOPTIONS_EXTRACT "${INSTALL_OPTIONS_FILE}"
-	!insertmacro INSTALLOPTIONS_EXTRACT "${INSTALL_OPTIONS2_FILE}"
+	; extract both language variants, then pick one from the active language
+	!insertmacro INSTALLOPTIONS_EXTRACT "InstallOptions.ini"
+	!insertmacro INSTALLOPTIONS_EXTRACT "InstallOptions_Chinese.ini"
+	!insertmacro INSTALLOPTIONS_EXTRACT "InstallOptions2.ini"
+	!insertmacro INSTALLOPTIONS_EXTRACT "InstallOptions2_Chinese.ini"
+
+	StrCmp $LANGUAGE ${LANG_SIMPCHINESE} 0 lang_options_en
+	StrCpy $install_options_file "InstallOptions_Chinese.ini"
+	StrCpy $install_options2_file "InstallOptions2_Chinese.ini"
+	Goto lang_options_done
+lang_options_en:
+	StrCpy $install_options_file "InstallOptions.ini"
+	StrCpy $install_options2_file "InstallOptions2.ini"
+lang_options_done:
 
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	; remember last install dir.
@@ -190,8 +191,8 @@ no_existing_install_dir:
 	ReadINIStr $0 "$INSTDIR\voidImageViewer.ini" "voidImageViewer" "appdata"
     StrCmp $0 "0" 0 skip_check_app_data
 	StrCpy $existing_ini_filename "$INSTDIR\voidImageViewer.ini"
-	!insertmacro MUI_INSTALLOPTIONS_WRITE "${INSTALL_OPTIONS_FILE}" "Field 2" "State" "0"
-	!insertmacro MUI_INSTALLOPTIONS_WRITE "${INSTALL_OPTIONS_FILE}" "Field 3" "State" "1"
+	!insertmacro MUI_INSTALLOPTIONS_WRITE "$install_options_file" "Field 2" "State" "0"
+	!insertmacro MUI_INSTALLOPTIONS_WRITE "$install_options_file" "Field 3" "State" "1"
 
 skip_check_app_data:
 
@@ -241,7 +242,7 @@ Section "voidImageViewer" SECTION_VOIDIMAGEVIEWER
 	StrCpy $user_install_options ""
 
 	; app data
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "${INSTALL_OPTIONS_FILE}" "Field 2" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options_file" "Field 2" "State"
 	strcmp $R0 "0" no_app_data
 	StrCpy $admin_install_options "$admin_install_options /appdata"
 	Goto skip_app_data
@@ -254,7 +255,7 @@ no_app_data:
 skip_app_data:	
 
 	; startmenu
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "${INSTALL_OPTIONS2_FILE}" "Field 1" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 1" "State"
 	strcmp $R0 "0" no_startmenu
 	StrCpy $admin_install_options "$admin_install_options /startmenu"
 	Goto skip_startmenu
@@ -266,7 +267,7 @@ no_startmenu:
 skip_startmenu:
 
 	; BMP Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "${INSTALL_OPTIONS2_FILE}" "Field 3" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 3" "State"
 	strcmp $R0 "0" no_bmp_association
 	StrCpy $user_install_options "$user_install_options /bmp"
 	Goto skip_bmp_association
@@ -278,7 +279,7 @@ no_bmp_association:
 skip_bmp_association:
 
 	; GIF Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "${INSTALL_OPTIONS2_FILE}" "Field 4" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 4" "State"
 	strcmp $R0 "0" no_gif_association
 	StrCpy $user_install_options "$user_install_options /gif"
 	Goto skip_gif_association
@@ -290,7 +291,7 @@ no_gif_association:
 skip_gif_association:
 
 	; ico Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 5" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 5" "State"
 	strcmp $R0 "0" no_ico_association
 	StrCpy $user_install_options "$user_install_options /ico"
 	Goto skip_ico_association
@@ -302,7 +303,7 @@ no_ico_association:
 skip_ico_association:
 
 	; jpeg Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 6" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 6" "State"
 	strcmp $R0 "0" no_jpeg_association
 	StrCpy $user_install_options "$user_install_options /jpeg"
 	Goto skip_jpeg_association
@@ -314,7 +315,7 @@ no_jpeg_association:
 skip_jpeg_association:
 
 	; jpg Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 7" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 7" "State"
 	strcmp $R0 "0" no_jpg_association
 	StrCpy $user_install_options "$user_install_options /jpg"
 	Goto skip_jpg_association
@@ -326,7 +327,7 @@ no_jpg_association:
 skip_jpg_association:
 
 	; png Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 8" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 8" "State"
 	strcmp $R0 "0" no_png_association
 	StrCpy $user_install_options "$user_install_options /png"
 	Goto skip_png_association
@@ -338,7 +339,7 @@ no_png_association:
 skip_png_association:
 
 	; tif Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 9" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 9" "State"
 	strcmp $R0 "0" no_tif_association
 	StrCpy $user_install_options "$user_install_options /tif"
 	Goto skip_tif_association
@@ -350,7 +351,7 @@ no_tif_association:
 skip_tif_association:
 
 	; tiff Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 10" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 10" "State"
 	strcmp $R0 "0" no_tiff_association
 	StrCpy $user_install_options "$user_install_options /tiff"
 	Goto skip_tiff_association
@@ -362,16 +363,112 @@ no_tiff_association:
 skip_tiff_association:
 
 	; webp Associations
-	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "InstallOptions2.ini" "Field 11" "State"
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 11" "State"
 	strcmp $R0 "0" no_webp_association
 	StrCpy $user_install_options "$user_install_options /webp"
 	Goto skip_webp_association
-	
+
 no_webp_association:
 
 	StrCpy $user_install_options "$user_install_options /nowebp"
 
 skip_webp_association:
+
+	; CR2 Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 13" "State"
+	strcmp $R0 "0" no_cr2_association
+	StrCpy $user_install_options "$user_install_options /cr2"
+	Goto skip_cr2_association
+
+no_cr2_association:
+
+	StrCpy $user_install_options "$user_install_options /nocr2"
+
+skip_cr2_association:
+
+	; CR3 Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 14" "State"
+	strcmp $R0 "0" no_cr3_association
+	StrCpy $user_install_options "$user_install_options /cr3"
+	Goto skip_cr3_association
+
+no_cr3_association:
+
+	StrCpy $user_install_options "$user_install_options /nocr3"
+
+skip_cr3_association:
+
+	; NEF Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 15" "State"
+	strcmp $R0 "0" no_nef_association
+	StrCpy $user_install_options "$user_install_options /nef"
+	Goto skip_nef_association
+
+no_nef_association:
+
+	StrCpy $user_install_options "$user_install_options /nonef"
+
+skip_nef_association:
+
+	; ARW Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 16" "State"
+	strcmp $R0 "0" no_arw_association
+	StrCpy $user_install_options "$user_install_options /arw"
+	Goto skip_arw_association
+
+no_arw_association:
+
+	StrCpy $user_install_options "$user_install_options /noarw"
+
+skip_arw_association:
+
+	; RAF Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 17" "State"
+	strcmp $R0 "0" no_raf_association
+	StrCpy $user_install_options "$user_install_options /raf"
+	Goto skip_raf_association
+
+no_raf_association:
+
+	StrCpy $user_install_options "$user_install_options /noraf"
+
+skip_raf_association:
+
+	; ORF Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 18" "State"
+	strcmp $R0 "0" no_orf_association
+	StrCpy $user_install_options "$user_install_options /orf"
+	Goto skip_orf_association
+
+no_orf_association:
+
+	StrCpy $user_install_options "$user_install_options /noorf"
+
+skip_orf_association:
+
+	; DNG Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 19" "State"
+	strcmp $R0 "0" no_dng_association
+	StrCpy $user_install_options "$user_install_options /dng"
+	Goto skip_dng_association
+
+no_dng_association:
+
+	StrCpy $user_install_options "$user_install_options /nodng"
+
+skip_dng_association:
+
+	; RW2 Associations
+	!insertmacro MUI_INSTALLOPTIONS_READ $R0 "$install_options2_file" "Field 20" "State"
+	strcmp $R0 "0" no_rw2_association
+	StrCpy $user_install_options "$user_install_options /rw2"
+	Goto skip_rw2_association
+
+no_rw2_association:
+
+	StrCpy $user_install_options "$user_install_options /norw2"
+
+skip_rw2_association:
 
 	; ----------------------------------
 	; begin voidImageViewer installation
@@ -386,13 +483,16 @@ skip_webp_association:
 	; VS version and build config are configurable via defines
 
 	!ifdef x64
-	
+
 		File "..\${VS_VERSION}\x64\${BUILD_CONFIG}\voidImageViewer.exe"
-		
+		; OpenMP runtime for multi-threaded RAW decode
+		File "..\${VS_VERSION}\x64\${BUILD_CONFIG}\libomp140.x86_64.dll"
+
 	!else
-	
+
 		File "..\${VS_VERSION}\${BUILD_CONFIG}\voidImageViewer.exe"
-		
+		File "..\${VS_VERSION}\${BUILD_CONFIG}\libomp140.i386.dll"
+
 	!endif
 
 	; File "..\Changes.txt"
@@ -451,9 +551,9 @@ SectionEnd
 
 Function InstallOptions
 
-	!insertmacro INSTALLOPTIONS_INITDIALOG "${INSTALL_OPTIONS_FILE}"
+	!insertmacro INSTALLOPTIONS_INITDIALOG "$install_options_file"
 
-	!insertmacro MUI_HEADER_TEXT "Select Install Options" "Choose any additional install options."
+	!insertmacro MUI_HEADER_TEXT "$(TEXT_INSTALL_OPTIONS)" "$(TEXT_INSTALL_OPTIONS_SUB)"
 	
 	!insertmacro INSTALLOPTIONS_SHOW
 
@@ -461,9 +561,9 @@ FunctionEnd
 
 Function InstallOptions2
 	
-	!insertmacro INSTALLOPTIONS_INITDIALOG "${INSTALL_OPTIONS2_FILE}"
+	!insertmacro INSTALLOPTIONS_INITDIALOG "$install_options2_file"
 
-	!insertmacro MUI_HEADER_TEXT "Select Install Options" "Choose any additional install options."
+	!insertmacro MUI_HEADER_TEXT "$(TEXT_INSTALL_OPTIONS)" "$(TEXT_INSTALL_OPTIONS_SUB)"
 	
 	!insertmacro INSTALLOPTIONS_SHOW
 

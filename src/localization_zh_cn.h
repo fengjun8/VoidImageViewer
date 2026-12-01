@@ -180,9 +180,9 @@ static const utf8_t *_localization_string_array_zh_cn[LOCALIZATION_ID_COUNT] =
 	"主页(&P)", // LOCALIZATION_ID_HOME_PAGE,
 	"捐赠(&D)", // LOCALIZATION_ID_DONATE,
 	"关于(&A)", // LOCALIZATION_ID_ABOUT,
-	"https://www.voidtools.com/support/voidimageviewer/", // LOCALIZATION_ID_HELP_SUPPORT_URL,
-	"https://www.voidtools.com/donate/", // LOCALIZATION_ID_HELP_DONATE,
-	"https://www.voidtools.com/", // LOCALIZATION_ID_HELP_WEBSITE_URL,
+	"https://voidimageviewer.com/zh", // LOCALIZATION_ID_HELP_SUPPORT_URL,
+	"https://buymeacoffee.com/fj3704r", // LOCALIZATION_ID_HELP_DONATE,
+	"https://voidimageviewer.com/zh", // LOCALIZATION_ID_HELP_WEBSITE_URL,
 
 	// Toolbar
 	"上一个", // LOCALIZATION_ID_TOOLBAR_PREVIOUS_IMAGE_BUTTON,
@@ -248,8 +248,8 @@ static const utf8_t *_localization_string_array_zh_cn[LOCALIZATION_ID_COUNT] =
 	"搜索 Everything", // LOCALIZATION_ID_SEARCH_EVERYTHING,
 	"随机化", // LOCALIZATION_ID_RANDOMIZE,
 	"Copyright © %d David Carpenter", // LOCALIZATION_ID_ABOUT_COPYRIGHT_FORMAT,
-	"david.carpenter@voidtools.com", // LOCALIZATION_ID_ABOUT_EMAIL,
-	"www.voidtools.com", // LOCALIZATION_ID_ABOUT_WEBSITE,
+	"service@voidimageviewer.com", // LOCALIZATION_ID_ABOUT_EMAIL,
+	"voidimageviewer.com/zh", // LOCALIZATION_ID_ABOUT_WEBSITE,
 
 	// Everything
 	"Everything not available", // LOCALIZATION_ID_EVERYTHING_NOT_AVAILABLE_MESSAGE,
@@ -298,4 +298,8 @@ static const utf8_t *_localization_string_array_zh_cn[LOCALIZATION_ID_COUNT] =
 	"Zoom", // LOCALIZATION_ID_OPTIONS_ACTION_ZOOM_COMBOBOX,
 	"Next/Prev", // LOCALIZATION_ID_OPTIONS_ACTION_NEXT_PREV_COMBOBOX,
 	"Prev/Next", // LOCALIZATION_ID_OPTIONS_ACTION_PREV_NEXT_COMBOBOX,
+
+	// View menu additions (fork)
+	"像素信息(&I)", // LOCALIZATION_ID_VIEW_PIXEL_INFO,
+	"全屏时按 Esc 直接退出(&Q)", // LOCALIZATION_ID_ESCAPE_QUITS_FULLSCREEN,
 };

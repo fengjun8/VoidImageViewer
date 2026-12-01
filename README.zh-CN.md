@@ -8,12 +8,13 @@
 尽可能快速地打开并显示 **BMP、GIF、ICO、PNG、JPG、TIF 和 WEBP** 图片，
 并尽可能精确地播放 GIF / WEBP 动画。
 同时内置 LibRaw 解码器，可直接打开 **CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2** 等相机 RAW 文件。
+界面内置**英文与简体中文**双语，自动跟随系统语言显示。
 
 <p align="center">
   <a href="./LICENSE"><img alt="协议：MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-  <a href="#download"><img alt="版本" src="https://img.shields.io/badge/version-1.0.0.15-blue"></a>
+  <a href="#download"><img alt="版本" src="https://img.shields.io/badge/version-1.0.0.16-blue"></a>
   <img alt="平台" src="https://img.shields.io/badge/platform-Windows_10%20%7C%2011-lightgrey">
-  <img alt="体积" src="https://img.shields.io/badge/size-~1.1%20MB-green">
+  <img alt="体积" src="https://img.shields.io/badge/size-~1.7%20MB-green">
   <a href="https://voidimageviewer.com"><img alt="官网" src="https://img.shields.io/badge/website-voidimageviewer.com-14b8a6"></a>
 </p>
 
@@ -34,6 +35,7 @@
 - [软件截图](#软件截图)
 - [下载](#下载)
 - [安装教程](#安装教程)
+- [1.0.0.16 更新内容](#1010016-更新内容)
 - [从源码构建](#从源码构建)
 - [关于官网](#关于官网)
 - [致谢与版权](#致谢与版权)
@@ -55,7 +57,8 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 - **便携或安装皆可**——从文件夹或 U 盘直接运行，或安装并注册文件关联。
 - **复制图片 / 复制文件名**、打印、设为桌面背景，以及详细的属性查看。
 - **Everything 搜索集成**（可选），跨全盘定位与随机浏览图片。
-- **相机 RAW 支持**：CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2，并可在 *选项 → 常规 → Camera RAW* 中一键关联到资源管理器。
+- **相机 RAW 支持**：CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2，另外还支持 LibRaw 可读的 17 种扩展名（3FR、CRW、DCR、ERF、FFF、GPR、IIQ、KDC、MEF、MOS、MRW、NRW、PEF、RWL、SRW、X3F），并可在 *选项 → 常规 → Camera RAW* 中一键关联到资源管理器。RAW 解码已启用多线程（OpenMP）。
+- **双语界面** —— 内置英文与简体中文，自动跟随系统语言（中文系统显示简体中文）。
 
 ## 支持的格式
 
@@ -79,7 +82,9 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 | 松下 Panasonic RAW | `.rw2` | — |
 
 > RAW 解码基于 LibRaw，输出应用了相机白平衡的 8‑bit sRGB 图像。
-> 解码质量、半尺寸快速模式与自动亮度可在 ini 中调整，
+> 除上表列出的 8 种格式外，还能打开其余 LibRaw 可读的 RAW 文件：
+> `.3fr .crw .dcr .erf .fff .gpr .iiq .kdc .mef .mos .mrw .nrw .pef .rwl .srw .x3f`。
+> 解码质量、半尺寸快速模式与自动亮度可在 ini 中调整，解码已启用多线程（OpenMP），
 > 完整参数、构建说明与已知限制见 **[docs/RAW_SUPPORT.md](docs/RAW_SUPPORT.md)**。
 >
 > **[官网](https://voidimageviewer.com/zh/supported-formats)** 还提供多种现代网页图片格式（WebP、AVIF、HEIC、SVG、TIFF、JPEG XL 等）
@@ -93,7 +98,7 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 
 **常规选项**
 
-![void Image Viewer 常规选项](https://www.voidtools.com/voidImageViewer.Options.General10.png)
+![void Image Viewer 常规选项](docs/images/options-general-zh.png)
 
 **视图选项**
 
@@ -125,12 +130,28 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 首次运行时若 Windows SmartScreen 出现提示，选择**更多信息 → 仍要运行**即可。官网的
 [安装教程](https://voidimageviewer.com/zh/installation)配有截图分步演示。
 
+## 1.0.0.16 更新内容
+
+- **相机 RAW 支持** —— CR2、CR3、NEF、ARW、RAF、ORF、DNG、RW2 等可直接打开，内置 LibRaw 解码，并可在 *选项 → 常规 → Camera RAW* 中关联到资源管理器。解码已启用多线程（OpenMP），CR3 尤其明显。
+- **双语界面** —— 内置英文与简体中文，自动跟随系统语言。
+- **RAW 旋转修复** —— 旋转 RAW 文件改为内存显示旋转，不再调用系统命令，不会再弹"没有关联的应用"错误框。
+- **像素信息开关** —— 菜单 **查看 → 像素信息**，在状态栏显示 POS/RGB 读数。
+- **Esc 一次退出** —— *选项 → 常规* 中可开启“全屏时按 Esc 直接退出”，不必先退出全屏再关程序。
+- **默认按名称排序** —— 浏览顺序与 Windows 资源管理器一致。
+- **新官网与捐赠渠道** —— 官网 [voidimageviewer.com](https://voidimageviewer.com)（中文用户访问 [/zh](https://voidimageviewer.com/zh)）；捐赠移至 [buymeacoffee.com/fj3704r](https://buymeacoffee.com/fj3704r)。“关于”对话框中的联系邮箱改为 [service@voidimageviewer.com](mailto:service@voidimageviewer.com)。
+- **安装器改进** —— 安装包已包含 OpenMP 运行时；版本号升至 1.0.0.16。含 hesphoros 的界面修复与完整路径标题栏选项。
+
+完整历史见 [`Changes.txt`](./Changes.txt)。
+
 ## 从源码构建
 
 本仓库包含可直接打开的 Visual Studio 解决方案：
 
-- `vs2026/`、`vs2019/` 与 `vs2005/` —— 对应各工具集的解决方案与项目文件。
+- `vs2026/` 与 `vs2019/` —— 对应各工具集的解决方案与项目文件
+  （VS2019 可编译完整的 RAW 支持，OpenMP 并行解码在 vs2026 构建中启用）。
 - `libwebp/` —— 内置的 Google WebP 库，用于 WEBP 解码与动画。
+- `third_party/libraw/` —— 内置的 LibRaw 源码，用于相机 RAW 解码（经 `raw.props` 挂入工程；
+  vs2026 构建已启用 OpenMP 并行解码，exe 旁边需要 `libomp140.x86_64.dll`，发布时随安装包分发）。
 - `src/` 与 `res/` —— 应用源码与资源；`nsis/` —— 安装程序脚本。
 
 打开与你 Visual Studio 版本匹配的解决方案，构建并运行即可。代码采用 MIT 协议，你可自由阅读、修改与再分发。
@@ -145,7 +166,8 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 - **安装教程、功能、截图与常见问题** —— 上手所需，一应俱全。
 
 软件本身不发起任何网络请求，在线预览也绝不会上传你的文件。
-关于官网的问题请访问 [voidimageviewer.com/zh/contact](https://voidimageviewer.com/zh/contact)；
+关于官网的问题请访问 [voidimageviewer.com/zh/contact](https://voidimageviewer.com/zh/contact)，
+或发送邮件至 [service@voidimageviewer.com](mailto:service@voidimageviewer.com)；
 关于软件本身，请使用下方的上游渠道。
 
 ## 致谢与版权
@@ -154,9 +176,16 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
   原始项目及其官方正式版维护于
   [voidtools/voidImageViewer](https://github.com/voidtools/voidImageViewer)
   与 [voidtools 论坛](https://www.voidtools.com/forum/viewtopic.php?t=5623)。
+- **Fork 修改内容** —— Copyright 2026 [fengjun8](https://github.com/fengjun8)，同样以 MIT 协议发布
+  （RAW 支持、双语界面、OpenMP 解码与官网构建）。
 - **WebP** —— Copyright (c) 2010, Google Inc. All rights reserved（内置于 `libwebp/`）。
+- **LibRaw** —— Copyright © 2008-2025 LibRaw LLC，LGPL-2.1 / CDDL-1.0 双许可
+  （内置于 `third_party/libraw/`，附完整许可文本）。
+- **LLVM OpenMP 运行时** —— Copyright © 2003-2025 The LLVM Project contributors，
+  Apache License 2.0 with LLVM Exceptions（`libomp140.x86_64.dll`）。
 - **本 fork 与官网** —— 由 [fengjun8](https://github.com/fengjun8) 维护；多语言下载官网见
-  [voidimageviewer.com](https://voidimageviewer.com)。
+  [voidimageviewer.com](https://voidimageviewer.com)。联系方式：
+  [service@voidimageviewer.com](mailto:service@voidimageviewer.com)。
 
 两份上游协议的完整文本均保留在 [`LICENSE`](./LICENSE) 文件中。上述原始版权声明依协议要求予以保留。
 

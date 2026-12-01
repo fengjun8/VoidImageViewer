@@ -22,9 +22,9 @@
 # Build NSIS installer for void Image Viewer
 # Usage: .\build_installer.ps1 [arch] [vs_version] [build_config] [lang]
 #   arch: x86 or x64 (default: x86)
-#   vs_version: vs2005, vs2019, vs2026, etc. (default: auto-detect)
+#   vs_version: vs2019, vs2026, etc. (default: auto-detect)
 #   build_config: Release, Debug, etc. (default: Release)
-#   lang: English or Chinese (default: Chinese)
+#   lang: ignored, the installer is bilingual (English + Simplified Chinese), kept for compatibility
 #
 # Examples:
 #   .\build_installer.ps1 x64 vs2026 Release Chinese
@@ -73,9 +73,6 @@ if ([string]::IsNullOrEmpty($VsVersion)) {
     elseif (Test-Path "..\vs2019") {
         $VsVersion = "vs2019"
     }
-    elseif (Test-Path "..\vs2005") {
-        $VsVersion = "vs2005"
-    }
     else {
         Write-Host "Error: Could not auto-detect VS version!" -ForegroundColor Red
         Write-Host "Please specify VS version manually: .\build_installer.ps1 -Arch $Arch -VsVersion vs2026" -ForegroundColor Yellow
@@ -83,7 +80,6 @@ if ([string]::IsNullOrEmpty($VsVersion)) {
         Write-Host "Available VS directories:"
         if (Test-Path "..\vs2026") { Write-Host "  - vs2026" }
         if (Test-Path "..\vs2019") { Write-Host "  - vs2019" }
-        if (Test-Path "..\vs2005") { Write-Host "  - vs2005" }
         exit 1
     }
     Write-Host "Detected: $VsVersion" -ForegroundColor Green
@@ -105,7 +101,7 @@ Write-Host "Building void Image Viewer Installer" -ForegroundColor Cyan
 Write-Host "Architecture: $Arch" -ForegroundColor White
 Write-Host "Visual Studio: $VsVersion" -ForegroundColor White
 Write-Host "Build Config: $BuildConfig" -ForegroundColor White
-Write-Host "Language: $Lang" -ForegroundColor White
+Write-Host "Language: auto (English + Simplified Chinese)" -ForegroundColor White
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -130,8 +126,7 @@ Write-Host ""
 Write-Host "Compiling NSIS installer script..." -ForegroundColor Cyan
 $makensisArgs = @(
     "/DVS_VERSION=$VsVersion",
-    "/DBUILD_CONFIG=$BuildConfig",
-    "/DLANG=$Lang"
+    "/DBUILD_CONFIG=$BuildConfig"
 )
 
 if ($Arch -eq "x64") {
