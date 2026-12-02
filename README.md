@@ -157,11 +157,14 @@ If Windows SmartScreen warns on first run, choose **More info → Run anyway**. 
 
 - **File position in the status bar** — shows the current file's position in the folder or playlist, for example `3 / 11`.
 - **Automatic file-size units** — files above 1 MB now show as `2.03 MB` and above 1 GB as `x.xx GB` instead of always using KB.
+- **File modified time** — the status bar also shows the current file's last-modified date and time.
+- **Slideshow indicator** — the title bar and status bar show a `▶` symbol while a slideshow is running.
 - **Rename from the context menu** — the right-click menu now has Rename (F2).
 - **Default shortcut changes** — `1` is now 1:1 and the default 1/2/3 window-preset shortcuts were removed; slideshow pause is now `Ctrl+F5` to avoid accidental Space presses.
 - **Explorer-style navigation direction** — the default sort is now name ascending, so Left/Right match what you see in Explorer.
 - **Smoother wheel zoom on huge images** — zoom levels now use geometric steps instead of jumping by a huge factor on the first notch.
 - **Fixed black frames on huge images** — fixed the black image shown for the first zoom levels on very large images such as a 948 MB TIFF.
+- **Fixed version display** — the About dialog now correctly reports version 1.0.0.17.
 
 ## What's new in 1.0.0.16
 

@@ -7,6 +7,9 @@ Wednesday, 2 December 2026: Version 1.0.0.17
 	navigation sort now defaults to ascending so the left/right arrow keys match Windows Explorer.
 	improved mouse wheel zoom steps for very large images.
 	fixed an issue with huge images showing black after zooming in.
+	added the file modified time to the status bar.
+	added a play indicator to the title bar and status bar while a slideshow is running.
+	fixed the version number displayed in the About dialog.
 
 Tuesday, 1 December 2026: Version 1.0.0.16
 	added camera RAW support (CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2 and more), decoded by a bundled LibRaw build.
