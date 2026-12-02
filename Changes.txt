@@ -1,3 +1,13 @@
+Wednesday, 2 December 2026: Version 1.0.0.17
+	added a file position indicator to the status bar (for example 3 / 11).
+	the status bar now shows MB/GB for large files.
+	added Rename to the right-click menu.
+	mapped 1 to 1:1 and removed the default 1/2/3 preset shortcuts.
+	slideshow pause now defaults to Ctrl+F5 instead of Space.
+	navigation sort now defaults to ascending so the left/right arrow keys match Windows Explorer.
+	improved mouse wheel zoom steps for very large images.
+	fixed an issue with huge images showing black after zooming in.
+
 Tuesday, 1 December 2026: Version 1.0.0.16
 	added camera RAW support (CR2, CR3, NEF, ARW, RAF, ORF, DNG, RW2 and more), decoded by a bundled LibRaw build.
 	added camera RAW file associations to the options page (Options -> General -> Camera RAW).

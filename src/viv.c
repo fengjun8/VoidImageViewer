@@ -300,6 +300,8 @@
 // _VIV_STRETCH_BLT_STITCH_SIZE * 3.1 (pan+zoom) * 16 (zoom) MUST BE < 32768
 #define _VIV_STRETCH_BLT_STITCH_SIZE		512
 
+#include <math.h>
+
 #include "viv.h"
 #include "rawdec.h"
 #include "raw_win32.h"
@@ -664,6 +666,9 @@ static HMODULE _viv_stobject_hmodule = 0;
 static _viv_playlist_t *_viv_playlist_start = 0;
 static _viv_playlist_t *_viv_playlist_last = 0;
 static int _viv_playlist_count = 0;
+static int _viv_file_position = 0;
+static int _viv_file_total = 0;
+static BYTE _viv_file_position_valid = 0;
 static _viv_playlist_t **_viv_playlist_shuffle_indexes = 0;
 static int _viv_playlist_shuffle_allocated = 0;
 static LARGE_INTEGER _viv_playlist_id = {0};
@@ -995,9 +1000,7 @@ _viv_default_key_t _viv_default_keys[] =
 	{VIV_ID_EDIT_COPY,CONFIG_KEYFLAG_CTRL | 'C'},
 	{VIV_ID_EDIT_COPY_FILENAME,CONFIG_KEYFLAG_CTRL | CONFIG_KEYFLAG_SHIFT | 'C'},
 	{VIV_ID_EDIT_PASTE,CONFIG_KEYFLAG_CTRL | 'V'},
-	{VIV_ID_VIEW_PRESET_1,'1'},
-	{VIV_ID_VIEW_PRESET_2,'2'},
-	{VIV_ID_VIEW_PRESET_3,'3'},
+	{VIV_ID_VIEW_1TO1,'1'},
 	{VIV_ID_VIEW_1TO1,CONFIG_KEYFLAG_CTRL | CONFIG_KEYFLAG_ALT | '0'},
 	{VIV_ID_VIEW_FULLSCREEN,CONFIG_KEYFLAG_ALT | VK_RETURN},
 	{VIV_ID_VIEW_SLIDESHOW,VK_F11},
@@ -1031,7 +1034,7 @@ _viv_default_key_t _viv_default_keys[] =
 	{VIV_ID_VIEW_ONTOP_ALWAYS,CONFIG_KEYFLAG_CTRL | 'T'},
 	{VIV_ID_VIEW_OPTIONS,'O'},
 	{VIV_ID_VIEW_REFRESH,VK_F5},
-	{VIV_ID_SLIDESHOW_PAUSE,VK_SPACE},
+	{VIV_ID_SLIDESHOW_PAUSE,CONFIG_KEYFLAG_CTRL | VK_F5},
 	{VIV_ID_SLIDESHOW_RATE_DEC,VK_DOWN},
 	{VIV_ID_SLIDESHOW_RATE_INC,VK_UP},
 	{VIV_ID_ANIMATION_PLAY_PAUSE,CONFIG_KEYFLAG_CTRL | VK_SPACE},
@@ -1115,6 +1118,7 @@ WORD _viv_context_menu_items[] =
 	0,
 	VIV_ID_EDIT_ROTATE_90,
 	VIV_ID_EDIT_ROTATE_270,
+	VIV_ID_FILE_RENAME,
 	0,
 	VIV_ID_EDIT_CUT,
 	VIV_ID_EDIT_COPY,
@@ -1599,8 +1603,6 @@ debug_printf("CURRENTLY LOADING %S preload %d\n",_viv_load_image_filename,_viv_l
 		_viv_load_image_next_fd = (WIN32_FIND_DATA *)mem_alloc(sizeof(WIN32_FIND_DATA));
 		os_copy_memory(_viv_load_image_next_fd,fd,sizeof(WIN32_FIND_DATA));
 		_viv_load_image_next_is_preload = is_preload;
-		
-		_viv_status_update();
 	}
 	else
 	{
@@ -1639,16 +1641,18 @@ debug_printf("CURRENTLY LOADING %S preload %d\n",_viv_load_image_filename,_viv_l
 debug_printf("LOAD %S is_preload %d\n",_viv_load_image_filename,is_preload);
 
 		_viv_load_image_thread = CreateThread(NULL,0,_viv_load_image_thread_proc,0,0,&thread_id);
-
-		_viv_status_update();
 	}
 	
 	if (!is_preload)
 	{
 		os_copy_memory(_viv_current_fd,fd,sizeof(WIN32_FIND_DATA));
 		
+		_viv_file_position_valid = 0;
+		
 		_viv_update_title();
 	}
+	
+	_viv_status_update();
 }
 
 static void _viv_on_size(void)
@@ -1865,6 +1869,9 @@ static void _viv_command_with_is_key_repeat(int command_id,int is_key_repeat)
 			_viv_clear_preload();
 			_viv_clear_last();
 			
+			_viv_file_position_valid = 0;
+			_viv_status_update();
+			
 			break;
 		
 		case VIV_ID_NAV_SORT_ASCENDING:
@@ -1875,6 +1882,9 @@ static void _viv_command_with_is_key_repeat(int command_id,int is_key_repeat)
 			_viv_clear_preload();
 			_viv_clear_last();
 			
+			_viv_file_position_valid = 0;
+			_viv_status_update();
+			
 			break;
 			
 		case VIV_ID_NAV_SORT_DESCENDING:
@@ -1884,6 +1894,9 @@ static void _viv_command_with_is_key_repeat(int command_id,int is_key_repeat)
 			_viv_clear_loading_preload();
 			_viv_clear_preload();
 			_viv_clear_last();
+			
+			_viv_file_position_valid = 0;
+			_viv_status_update();
 			
 			break;
 		
@@ -4268,10 +4281,21 @@ debug_printf("PAINT %d %d %d\n",_viv_frame_position,rw,rh);
 										int did_set_stretch_blt_mode;
 										int is_halftone;
 										int is_mag;
+										int is_huge;
 
 										did_set_stretch_blt_mode = 0;
 										is_halftone = 0;
 										is_mag = 0;
+										
+										// StretchBlt with HALFTONE silently fails (draws nothing) when the
+										// source or destination is larger than 32767. This is common when
+										// zooming into very large images, such as a 128438x2580 TIFF.
+										// Use the stitching path below instead of a single StretchBlt.
+										is_huge = 0;
+										if ((rw > 32767) || (rh > 32767) || (mip_wide > 32767) || (mip_high > 32767))
+										{
+											is_huge = 1;
+										}
 										
 										if ((rw >= mip_wide) && (rh >= mip_high))
 										{
@@ -4339,7 +4363,7 @@ debug_printf("PAINT %d %d %d\n",_viv_frame_position,rw,rh);
 													
 													while(rect_run)
 													{
-														if (is_halftone)
+														if ((is_halftone) && (!is_huge))
 														{
 															HRGN clip_hrgn;
 														
@@ -7142,8 +7166,29 @@ static void _viv_get_render_size(int *prw,int *prh)
 	*/
 	if (_viv_zoom_pos)
 	{
-		rw = rw + (int)((max_zoom_wide - rw) * _viv_zoom_presets[_viv_zoom_pos]);
-		rh = rh + (int)((max_zoom_high - rh) * _viv_zoom_presets[_viv_zoom_pos]);
+		// interpolate geometrically so each wheel step is a similar ratio.
+		// linear interpolation jumped straight from the fit size to a huge
+		// fraction of max_zoom_wide for very large images (issue #34).
+		if ((rw > 0) && (rh > 0) && (max_zoom_wide > rw) && (max_zoom_high > rh))
+		{
+			rw = (int)(rw * pow((double)max_zoom_wide / (double)rw,_viv_zoom_presets[_viv_zoom_pos]));
+			rh = (int)(rh * pow((double)max_zoom_high / (double)rh,_viv_zoom_presets[_viv_zoom_pos]));
+			
+			if (rw < 1)
+			{
+				rw = 1;
+			}
+			
+			if (rh < 1)
+			{
+				rh = 1;
+			}
+		}
+		else
+		{
+			rw = rw + (int)((max_zoom_wide - rw) * _viv_zoom_presets[_viv_zoom_pos]);
+			rh = rh + (int)((max_zoom_high - rh) * _viv_zoom_presets[_viv_zoom_pos]);
+		}
 	}
 	
 	*prw = rw;
@@ -9456,6 +9501,7 @@ static void _viv_playlist_clearall(void)
 	_viv_playlist_last = 0;
 	_viv_playlist_count = 0;
 	_viv_playlist_id.QuadPart = 0;
+	_viv_file_position_valid = 0;
 }
 
 static void _viv_playlist_delete(const WIN32_FIND_DATA *fd)
@@ -9493,7 +9539,8 @@ static void _viv_playlist_delete(const WIN32_FIND_DATA *fd)
 		
 			mem_free(d);
 
-			_viv_playlist_count--;		
+			_viv_playlist_count--;
+			_viv_file_position_valid = 0;
 		}
 	}
 	else
@@ -9524,6 +9571,7 @@ static void _viv_playlist_delete(const WIN32_FIND_DATA *fd)
 			mem_free(d);
 
 			_viv_playlist_count--;
+			_viv_file_position_valid = 0;
 		}
 	}
 }
@@ -9544,6 +9592,8 @@ static void _viv_playlist_rename(const wchar_t *old_filename,const wchar_t *new_
 		
 		d = d->next;
 	}
+	
+	_viv_file_position_valid = 0;
 }
 
 static _viv_playlist_t *_viv_playlist_add(const WIN32_FIND_DATA *fd)
@@ -9610,6 +9660,7 @@ static _viv_playlist_t *_viv_playlist_add(const WIN32_FIND_DATA *fd)
 	}
 	
 	_viv_playlist_count++;
+	_viv_file_position_valid = 0;
 	
 	return d;
 }
@@ -11203,11 +11254,178 @@ static void _viv_controls_show(int show)
 	_viv_on_size();
 }
 
+static void _viv_status_format_file_size(wchar_t *buf,VIV_UINT64 size)
+{
+	wchar_t numbuf[STRING_SIZE];
+	wchar_t outbuf[STRING_SIZE];
+	NUMBERFMT numberfmt;
+	VIV_UINT64 unit;
+	VIV_UINT64 whole;
+	VIV_UINT64 frac;
+	const wchar_t *suffix;
+	
+	numberfmt.NumDigits = 0;
+	numberfmt.LeadingZero = 0;
+	numberfmt.Grouping = 3;
+	numberfmt.lpThousandSep = L",";
+	numberfmt.lpDecimalSep = L".";
+	numberfmt.NegativeOrder = 0;
+	
+	if (size >= 1024ULL * 1024ULL * 1024ULL)
+	{
+		unit = 1024ULL * 1024ULL * 1024ULL;
+		suffix = L" GB";
+	}
+	else
+	if (size >= 1024ULL * 1024ULL)
+	{
+		unit = 1024ULL * 1024ULL;
+		suffix = L" MB";
+	}
+	else
+	{
+		string_format_number(numbuf,(__int64)((size + 1023) / 1024));
+		GetNumberFormat(LOCALE_USER_DEFAULT,0,numbuf,&numberfmt,outbuf,STRING_SIZE);
+		string_copy(buf,outbuf);
+		string_cat(buf,L" KB");
+		
+		return;
+	}
+	
+	whole = size / unit;
+	frac = (((size % unit) * 100) + (unit / 2)) / unit;
+	
+	if (frac >= 100)
+	{
+		whole++;
+		frac = 0;
+	}
+	
+	string_format_number(numbuf,(__int64)whole);
+	GetNumberFormat(LOCALE_USER_DEFAULT,0,numbuf,&numberfmt,outbuf,STRING_SIZE);
+	string_copy(buf,outbuf);
+	string_cat(buf,L".");
+	
+	numbuf[0] = (wchar_t)('0' + (frac / 10));
+	numbuf[1] = (wchar_t)('0' + (frac % 10));
+	numbuf[2] = 0;
+	
+	string_cat(buf,numbuf);
+	string_cat(buf,suffix);
+}
+
+static void _viv_update_file_position(void)
+{
+	if (_viv_file_position_valid)
+	{
+		return;
+	}
+	
+	_viv_file_position = 0;
+	_viv_file_total = 0;
+	
+	if (*_viv_current_fd->cFileName)
+	{
+		if (_viv_playlist_count > 0)
+		{
+			if (config_shuffle)
+			{
+				int index;
+				
+				index = _viv_playlist_shuffle_index_from_fd(_viv_current_fd);
+				if (index != -1)
+				{
+					_viv_file_position = index + 1;
+					_viv_file_total = _viv_playlist_count;
+				}
+			}
+			else
+			{
+				_viv_playlist_t *d;
+				int index;
+				
+				index = 1;
+				d = _viv_playlist_start;
+				while(d)
+				{
+					if ((d->fd.dwReserved0 == _viv_current_fd->dwReserved0) && (d->fd.dwReserved1 == _viv_current_fd->dwReserved1))
+					{
+						_viv_file_position = index;
+						_viv_file_total = _viv_playlist_count;
+						
+						break;
+					}
+					
+					index++;
+					d = d->next;
+				}
+			}
+		}
+		
+		if (!_viv_file_total)
+		{
+			wchar_t path[STRING_SIZE];
+			wchar_t search[STRING_SIZE];
+			wchar_t full_path[STRING_SIZE];
+			WIN32_FIND_DATA fd;
+			HANDLE h;
+			
+			string_get_path_part(path,_viv_current_fd->cFileName);
+			string_copy(search,path);
+			string_cat_utf8(search,(const utf8_t *)"\\*.*");
+			
+			h = FindFirstFile(search,&fd);
+			if (h != INVALID_HANDLE_VALUE)
+			{
+				int total;
+				int before;
+				
+				total = 0;
+				before = 0;
+				
+				for(;;)
+				{
+					if (_viv_is_valid_filename(&fd))
+					{
+						WIN32_FIND_DATA full_fd;
+						
+						string_path_combine(full_path,path,fd.cFileName);
+						
+						os_copy_memory(&full_fd,&fd,sizeof(WIN32_FIND_DATA));
+						string_copy(full_fd.cFileName,full_path);
+						full_fd.dwReserved0 = 0;
+						full_fd.dwReserved1 = 0;
+						
+						total++;
+						
+						if (_viv_fd_compare(&full_fd,_viv_current_fd) < 0)
+						{
+							before++;
+						}
+					}
+					
+					if (!FindNextFile(h,&fd)) break;
+				}
+				
+				FindClose(h);
+				
+				if (total)
+				{
+					_viv_file_position = before + 1;
+					_viv_file_total = total;
+				}
+			}
+		}
+	}
+	
+	_viv_file_position_valid = 1;
+}
+
 static void _viv_status_update(void)
 {
 	if (_viv_status_hwnd)
 	{
-		int part_array[6];
+		int part_array[8];
 		RECT rect;
 		wchar_t widebuf[STRING_SIZE];
 		wchar_t highbuf[STRING_SIZE];
@@ -11216,12 +11434,15 @@ static void _viv_status_update(void)
 		wchar_t pixel_pos_buf[STRING_SIZE];
 		wchar_t pixel_rgb_buf[STRING_SIZE];
 		wchar_t preload_buf[STRING_SIZE];
+		wchar_t file_pos_buf[STRING_SIZE];
+		wchar_t size_buf[STRING_SIZE];
 		HDC hdc;
 		int dimension_wide;
 		int frame_wide;
 		int preload_wide;
 		int pixel_pos_wide;
 		int pixel_rgb_wide;
+		int file_pos_wide;
 		int minwide;
 		
 		GetClientRect(_viv_hwnd,&rect);
@@ -11229,6 +11450,7 @@ static void _viv_status_update(void)
 		*preload_buf = 0;
 		*pixel_pos_buf = 0;
 		*pixel_rgb_buf = 0;
+		*file_pos_buf = 0;
 		
 		if ((_viv_image_wide) && (_viv_image_high))
 		{
@@ -11253,27 +11475,15 @@ static void _viv_status_update(void)
 			
 			if (size.QuadPart)
 			{
-				NUMBERFMT numberfmt;
-				
 				if (*dimension_buf)
 				{
 					string_cat_utf8(dimension_buf," ");
 				}
 				
 				string_cat_utf8(dimension_buf,"(");
-				string_format_number(widebuf,(size.QuadPart + 1023) / 1024);
-				
-				numberfmt.NumDigits = 0;
-				numberfmt.LeadingZero = 0;
-				numberfmt.Grouping = 3;
-				numberfmt.lpThousandSep = L",";
-				numberfmt.lpDecimalSep = L".";
-				numberfmt.NegativeOrder = 0;
-	    
-    			GetNumberFormat(LOCALE_USER_DEFAULT,0,widebuf,&numberfmt,highbuf,STRING_SIZE);
-				
-				string_cat(dimension_buf,highbuf);
-				string_cat_utf8(dimension_buf," KB)");
+				_viv_status_format_file_size(size_buf,(VIV_UINT64)size.QuadPart);
+				string_cat(dimension_buf,size_buf);
+				string_cat_utf8(dimension_buf,")");
 			}
 		}
 		
@@ -11305,6 +11515,17 @@ static void _viv_status_update(void)
 			string_copy_utf8_string(frame_buf,(const utf8_t *)"");
 		}
 		
+		_viv_update_file_position();
+		
+		if (_viv_file_total > 1)
+		{
+			string_format_number(widebuf,_viv_file_position);
+			string_copy(file_pos_buf,widebuf);
+			string_cat_utf8(file_pos_buf,(const utf8_t *)" / ");
+			string_format_number(highbuf,_viv_file_total);
+			string_cat(file_pos_buf,highbuf);
+		}
+		
 		// this is just noise..
 		
 		if ((_viv_load_is_preload) && (_viv_preload_state == 0) && (!_viv_should_activate_preload_on_load) && (!_viv_load_image_terminate) && (!_viv_preload_frame_loaded_count))
@@ -11326,6 +11547,7 @@ static void _viv_status_update(void)
 		preload_wide = 0;
 		pixel_pos_wide = 0;
 		pixel_rgb_wide = 0;
+		file_pos_wide = 0;
 		minwide = (72 * os_logical_wide) / 96;
 
 		hdc = GetDC(_viv_status_hwnd);
@@ -11388,6 +11610,19 @@ static void _viv_status_update(void)
 					}
 				}
 
+				if (*file_pos_buf)
+				{
+					if (GetTextExtentPoint32(hdc,file_pos_buf,string_length(file_pos_buf),&size))
+					{
+						file_pos_wide = size.cx + GetSystemMetrics(SM_CXEDGE) * 5;
+						
+						if (file_pos_wide < minwide)
+						{
+							file_pos_wide = minwide;
+						}
+					}
+				}
+
 				SelectObject(hdc,last_font);
 			}
 			
@@ -11402,7 +11637,7 @@ static void _viv_status_update(void)
 			int part_wide;
 			
 			parti = 0;
-			part_wide = (rect.right - rect.left) - dimension_wide - frame_wide - preload_wide - pixel_pos_wide - pixel_rgb_wide;
+			part_wide = (rect.right - rect.left) - dimension_wide - frame_wide - file_pos_wide - preload_wide - pixel_pos_wide - pixel_rgb_wide;
 
 			part_array[parti] = part_wide;
 			if (part_array[parti] < 0)
@@ -11428,6 +11663,13 @@ static void _viv_status_update(void)
 			if (pixel_rgb_buf)
 			{
 				part_wide += pixel_rgb_wide;
+				part_array[parti] = part_wide;
+				parti++;
+			}
+			
+			if (*file_pos_buf)
+			{
+				part_wide += file_pos_wide;
 				part_array[parti] = part_wide;
 				parti++;
 			}
@@ -11500,6 +11742,12 @@ static void _viv_status_update(void)
 			if (pixel_rgb_buf)
 			{
 				_viv_status_set(parti,pixel_rgb_buf);
+				parti++;
+			}
+			
+			if (*file_pos_buf)
+			{
+				_viv_status_set(parti,file_pos_buf);
 				parti++;
 			}
 			

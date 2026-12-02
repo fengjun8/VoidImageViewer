@@ -44,6 +44,8 @@ foreach ($file in $utf8_files) {
     if (Test-Path $filePath) {
         Write-Host "Converting $file to UTF-8 with BOM..."
         $content = Get-Content $filePath -Raw -Encoding UTF8
+        # strip any existing BOM so repeated runs do not accumulate BOMs
+        $content = $content.TrimStart([char]0xFEFF)
         [System.IO.File]::WriteAllText($filePath, $content, [System.Text.UTF8Encoding]::new($true))
         Write-Host "  Done: $file" -ForegroundColor Green
     } else {

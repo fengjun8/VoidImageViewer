@@ -12,7 +12,7 @@ The interface ships in **English and 简体中文** — picked automatically to 
 
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-  <a href="#download"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0.16-blue"></a>
+  <a href="#download"><img alt="Version" src="https://img.shields.io/badge/version-1.0.0.17-blue"></a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows_10%20%7C%2011-lightgrey">
   <img alt="Size" src="https://img.shields.io/badge/size-~1.7%20MB-green">
   <a href="https://voidimageviewer.com"><img alt="Website" src="https://img.shields.io/badge/website-voidimageviewer.com-14b8a6"></a>
@@ -37,7 +37,7 @@ The interface ships in **English and 简体中文** — picked automatically to 
 - [Screenshots](#screenshots)
 - [Download](#download)
 - [Installation](#installation)
-- [What's new in 1.0.0.16](#whats-new-in-1010016)
+- [What's new in 1.0.0.17](#whats-new-in-1010017)
 - [Building from source](#building-from-source)
 - [The website](#the-website)
 - [Credits & copyright](#credits--copyright)
@@ -57,6 +57,7 @@ no sign‑up — just your pictures, rendered fast.
 - **Zoom, rotate and fullscreen**, all driven by configurable keyboard and mouse shortcuts.
 - **Slideshow mode** with a customizable rate, plus shuffle and "jump to" navigation.
 - **Folder and playlist browsing**, natural sort, and next/previous preloading for snappy navigation.
+- **Richer status bar**: current file position (for example `3 / 11`) and automatically scaled KB / MB / GB file sizes; Rename is also available from the right-click menu.
 - **Portable or installed** — run it from a folder or a USB drive, or install with file associations.
 - **Copy image / copy filename**, print, set as desktop background, and a detailed properties view.
 - **Everything search integration** (optional) for locating and randomizing images across your drives.
@@ -101,6 +102,22 @@ The desktop viewer opens these formats natively, including animation where the f
 
 ![void Image Viewer main window](https://www.voidtools.com/voidImageViewer.Image.View10.gif)
 
+**New in 1.0.0.17** *(Simplified Chinese UI shown)*
+
+![New features in 1.0.0.17](docs/images/new-features-zh.png)
+
+Full path in the title bar:
+
+![Full path title bar](docs/images/new-feature-file-path-zh.png)
+
+Rename in the right-click menu:
+
+![Rename in the context menu](docs/images/new-feature-rename-zh.png)
+
+File position and file size in the status bar:
+
+![Status bar file position and size](docs/images/new-feature-status-zh.png)
+
 **General options**
 
 ![void Image Viewer general options](docs/images/options-general-en.png)
@@ -135,6 +152,16 @@ Pick whichever route suits you — both are free and open source.
 
 If Windows SmartScreen warns on first run, choose **More info → Run anyway**. The website's
 [installation guide](https://voidimageviewer.com/installation) walks through this with screenshots.
+
+## What's new in 1.0.0.17
+
+- **File position in the status bar** — shows the current file's position in the folder or playlist, for example `3 / 11`.
+- **Automatic file-size units** — files above 1 MB now show as `2.03 MB` and above 1 GB as `x.xx GB` instead of always using KB.
+- **Rename from the context menu** — the right-click menu now has Rename (F2).
+- **Default shortcut changes** — `1` is now 1:1 and the default 1/2/3 window-preset shortcuts were removed; slideshow pause is now `Ctrl+F5` to avoid accidental Space presses.
+- **Explorer-style navigation direction** — the default sort is now name ascending, so Left/Right match what you see in Explorer.
+- **Smoother wheel zoom on huge images** — zoom levels now use geometric steps instead of jumping by a huge factor on the first notch.
+- **Fixed black frames on huge images** — fixed the black image shown for the first zoom levels on very large images such as a 948 MB TIFF.
 
 ## What's new in 1.0.0.16
 

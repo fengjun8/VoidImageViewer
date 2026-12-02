@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="协议：MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
-  <a href="#download"><img alt="版本" src="https://img.shields.io/badge/version-1.0.0.16-blue"></a>
+  <a href="#download"><img alt="版本" src="https://img.shields.io/badge/version-1.0.0.17-blue"></a>
   <img alt="平台" src="https://img.shields.io/badge/platform-Windows_10%20%7C%2011-lightgrey">
   <img alt="体积" src="https://img.shields.io/badge/size-~1.7%20MB-green">
   <a href="https://voidimageviewer.com"><img alt="官网" src="https://img.shields.io/badge/website-voidimageviewer.com-14b8a6"></a>
@@ -35,7 +35,7 @@
 - [软件截图](#软件截图)
 - [下载](#下载)
 - [安装教程](#安装教程)
-- [1.0.0.16 更新内容](#1010016-更新内容)
+- [1.0.0.17 更新内容](#1010017-更新内容)
 - [从源码构建](#从源码构建)
 - [关于官网](#关于官网)
 - [致谢与版权](#致谢与版权)
@@ -54,6 +54,7 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 - **缩放、旋转、全屏**，全部由可自定义的键盘与鼠标快捷键驱动。
 - **幻灯片模式**，速率可调，附带随机播放与"跳转"导航。
 - **文件夹与播放列表浏览**，支持自然排序，以及上/下一张预加载，切换更跟手。
+- **状态栏信息更完整**：显示当前文件进度（如 `3 / 11`）与自动换算的 KB / MB / GB 文件大小；右键菜单可直接重命名。
 - **便携或安装皆可**——从文件夹或 U 盘直接运行，或安装并注册文件关联。
 - **复制图片 / 复制文件名**、打印、设为桌面背景，以及详细的属性查看。
 - **Everything 搜索集成**（可选），跨全盘定位与随机浏览图片。
@@ -96,6 +97,22 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 
 ![void Image Viewer 主窗口](https://www.voidtools.com/voidImageViewer.Image.View10.gif)
 
+**1.0.0.17 新功能**
+
+![1.0.0.17 新功能概览](docs/images/new-features-zh.png)
+
+完整路径标题栏：
+
+![完整路径标题栏](docs/images/new-feature-file-path-zh.png)
+
+右键菜单中的重命名：
+
+![右键菜单重命名](docs/images/new-feature-rename-zh.png)
+
+状态栏文件进度与文件大小：
+
+![状态栏文件进度与大小](docs/images/new-feature-status-zh.png)
+
 **常规选项**
 
 ![void Image Viewer 常规选项](docs/images/options-general-zh.png)
@@ -129,6 +146,16 @@ void Image Viewer 的目标是"隐形"：一个轻巧、专注的查看器，你
 
 首次运行时若 Windows SmartScreen 出现提示，选择**更多信息 → 仍要运行**即可。官网的
 [安装教程](https://voidimageviewer.com/zh/installation)配有截图分步演示。
+
+## 1.0.0.17 更新内容
+
+- **状态栏文件进度** —— 显示当前文件在文件夹/播放列表中的位置，例如 `3 / 11`。
+- **文件大小自动换算** —— 超过 1 MB 显示为 `2.03 MB`、超过 1 GB 显示为 `x.xx GB`，不再只有 KB。
+- **右键重命名** —— 右键菜单新增“重命名(R)”，与 F2 等效。
+- **默认快捷键调整** —— `1` 改为 1:1，默认的 1/2/3 窗口预设快捷键已移除；幻灯片暂停改为 `Ctrl+F5`，避免误触空格。
+- **浏览方向与资源管理器一致** —— 默认按名称升序排序，左右方向键的上一张/下一张更符合直觉。
+- **超大图滚轮缩放更平滑** —— 改为等比步进，不再“一动就放大几十倍”。
+- **修复超大图黑屏** —— 修复 948 MB 级 TIFF 等超大图片在放大前几级时显示黑色的问题。
 
 ## 1.0.0.16 更新内容
 
